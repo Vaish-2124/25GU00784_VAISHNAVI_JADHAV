@@ -1,0 +1,2079 @@
+3 Question
+Write a Python program to:
+1. Create an undirected graph using an edge list.
+2. Find the neighbours of two given nodes.
+3. Find and display their common neighbours.
+4. Display the number of common neighbours.
+
+--------------------------------------------------
+
+def build_graph(edges):
+    adj = {}
+
+    for u, v in edges:
+        adj.setdefault(u, set()).add(v)
+        adj.setdefault(v, set()).add(u)
+
+    return adj
+
+
+def find_common_neighbours(adj, node1, node2):
+
+    neighbours1 = adj[node1]
+    neighbours2 = adj[node2]
+
+    common = neighbours1.intersection(neighbours2)
+
+    return common
+
+
+# Input
+edges = [
+    (1, 2),
+    (1, 3),
+    (2, 3),
+    (2, 4),
+    (3, 4),
+    (3, 5),
+    (4, 5)
+]
+
+node1 = 2
+node2 = 3
+
+# Build graph
+adj = build_graph(edges)
+
+# Find common neighbours
+common = find_common_neighbours(adj, node1, node2)
+
+# Display results
+print("Graph:", adj)
+print("Neighbours of node", node1, ":", adj[node1])
+print("Neighbours of node", node2, ":", adj[node2])
+print("Common neighbours:", common)
+print("Number of common neighbours:", len(common))
+
+
+--------------------------------------------------------------
+
+Expected output:
+Graph: {1: {2, 3}, 2: {1, 3, 4}, 3: {1, 2, 4, 5}, 4: {2, 3, 5}, 5: {3, 4}}
+
+Neighbours of node 2 : {1, 3, 4}
+Neighbours of node 3 : {1, 2, 4, 5}
+
+Common neighbours: {1, 4}
+
+Number of common neighbours: 2
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+4 QUESTION
+# FUNCTION 1: Build graph
+def build_graph(edges):
+    adj = {}
+
+    for u, v in edges:
+        adj.setdefault(u, []).append(v)
+        adj.setdefault(v, []).append(u)
+
+    return adj
+
+
+# FUNCTION 2: BFS traversal
+def bfs(adj, start):
+
+    visited = set()
+    queue = []
+
+    queue.append(start)
+    visited.add(start)
+
+    while queue:
+
+        node = queue.pop(0)
+        print(node, end=" ")
+
+        for neighbour in adj[node]:
+
+            if neighbour not in visited:
+
+                visited.add(neighbour)
+                queue.append(neighbour)
+
+def is_reachable(adj, start, destination):
+
+    visited = set()
+    queue = [start]
+    visited.add(start)
+
+    while queue:
+
+        node = queue.pop(0)
+
+        if node == destination:
+            return True
+
+        for neighbour in adj[node]:
+
+            if neighbour not in visited:
+                visited.add(neighbour)
+                queue.append(neighbour)
+
+    return False
+
+# INPUT
+edges = [
+    (1, 2),
+    (1, 3),
+    (2, 4),
+    (2, 5),
+    (3, 6),
+    (3, 7)
+]
+
+start = 1
+
+
+# MAIN PROGRAM
+adj = build_graph(edges)
+
+print("BFS Traversal:")
+bfs(adj, start)
+
+
+
+----------------------------------------------
+Expected output:
+
+BFS Traversal:
+1 2 3 4 5 6 7
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+QUESTION 5
+
+
+# FUNCTION 1: Build graph
+def build_graph(edges):
+    adj = {}
+
+    for u, v in edges:
+        adj.setdefault(u, []).append(v)
+        adj.setdefault(v, []).append(u)
+
+    return adj
+
+
+# FUNCTION 2: Recursive DFS
+def dfs(adj, node, visited):
+
+    visited.add(node)
+
+    print(node, end=" ")
+
+    for neighbour in adj[node]:
+
+        if neighbour not in visited:
+
+            dfs(adj, neighbour, visited)
+
+
+# INPUT
+edges = [
+    (1, 2),
+    (1, 3),
+    (2, 4),
+    (2, 5),
+    (3, 6),
+    (3, 7)
+]
+
+start = 1
+
+
+# MAIN PROGRAM
+adj = build_graph(edges)
+
+visited = set()
+
+print("DFS Traversal:")
+dfs(adj, start, visited)
+
+
+----------------------------------------------
+
+DFS Traversal:
+1 2 4 5 3 6 7
+.......................................................................................
+--------------------------------------------------------
+Variation 3 – Implement DFS using a stack (iterative DFS)
+Question: Implement DFS without recursion, using a stack.
+
+
+Where to add: Go below your existing dfs() function and add this new function. Do not delete the recursive version.
+def dfs_stack(adj, start):
+
+    visited = set()
+    stack = [start]
+
+    while stack:
+
+        node = stack.pop()
+
+        if node not in visited:
+
+            visited.add(node)
+            print(node, end=" ")
+
+            for neighbour in reversed(adj[node]):
+
+                if neighbour not in visited:
+                    stack.append(neighbour)
+
+-----------------------------------
+Now go to the bottom of the main program and add:
+
+print("\nIterative DFS:")
+dfs_stack(adj, start)
+
+------------------------------------------------------------------------
+Expected output:
+
+Iterative DFS:
+1 2 4 5 3 6 7
+
+.................................................................................
+----------------------------------------------------------------------------
+Variation 4 – Check whether a destination is reachable
+Question: Check whether node 7 is reachable from node 1 using DFS.
+
+
+Add this function below dfs_stack():
+
+
+def is_reachable_dfs(adj, start, destination):
+
+    visited = set()
+    stack = [start]
+
+    while stack:
+
+        node = stack.pop()
+
+        if node == destination:
+            return True
+
+        if node not in visited:
+
+            visited.add(node)
+
+            for neighbour in adj[node]:
+
+                if neighbour not in visited:
+                    stack.append(neighbour)
+
+    return False
+
+--------------------------------------
+At the bottom of your main program, add:
+
+
+print("Is node 7 reachable from node 1?",
+      is_reachable_dfs(adj, 1, 7))
+
+-----------------------------------------------------
+Expected output:
+
+Is node 7 reachable from node 1? True
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+QUESTION 6
+Cycle Detection in an Undirected Graph
+
+
+Write a Python program to:
+1. Create an undirected graph using an adjacency list.
+2. Perform DFS traversal.
+3. Detect whether the graph contains a cycle.
+4. Print "Cycle detected" if a cycle exists; otherwise print "No cycle detected".
+
+
+
+# FUNCTION 1: Build graph
+def build_graph(edges):
+    adj = {}
+
+    for u, v in edges:
+        adj.setdefault(u, []).append(v)
+        adj.setdefault(v, []).append(u)
+
+    return adj
+
+
+# FUNCTION 2: DFS cycle detection
+def has_cycle_dfs(adj, node, visited, parent):
+
+    visited.add(node)
+
+    for neighbour in adj[node]:
+
+        if neighbour not in visited:
+
+            if has_cycle_dfs(adj, neighbour, visited, node):
+                return True
+
+        elif neighbour != parent:
+            return True
+
+    return False
+
+
+# FUNCTION 3: Check all components
+def detect_cycle(adj):
+
+    visited = set()
+
+    for node in adj:
+
+        if node not in visited:
+
+            if has_cycle_dfs(adj, node, visited, -1):
+                return True
+
+    return False
+
+
+# INPUT
+edges = [
+    (1, 2),
+    (2, 3),
+    (3, 1),
+    (3, 4)
+]
+
+
+# MAIN PROGRAM
+adj = build_graph(edges)
+
+result = detect_cycle(adj)
+
+if result:
+    print("Cycle detected")
+else:
+    print("No cycle detected")
+
+-------------------------------------------------------
+Expected output:
+Cycle detected
+
+........................................................................................................
+------------------------------------------------------------------------------------------------------------
+
+Variation 1 – Graph without a cycle
+Question: Modify the graph so it becomes a tree.
+--
+Find the input section:
+edges = [
+    (1, 2),
+    (2, 3),
+    (3, 1),
+    (3, 4)
+]
+--
+Replace it with:
+
+edges = [
+    (1, 2),
+    (2, 3),
+    (3, 4),
+    (3, 5)
+]
+---------------------------
+Expected output:
+No cycle detected
+
+...........................................................................
+-----------------------------------------------------------------------------------------
+Variation 2 – Add a disconnected component containing a cycle
+Question: Detect a cycle even if it is not connected to the first component.
+
+---
+Replace the input with:
+
+
+edges = [
+    (1, 2),
+    (2, 3),
+    (4, 5),
+    (5, 6),
+    (6, 4)
+]
+
+-------------------------------------------------------
+Expected output:
+Cycle detected
+
+..................................................................................................
+------------------------------------------------------------------------
+Variation 3 – Count the number of vertices and edges
+Question: Display the number of vertices and edges
+-----
+Where to add: In the main program, immediately after:
+
+adj = build_graph(edges)
+-----
+
+Add:
+
+print("Number of vertices:", len(adj))
+print("Number of edges:", sum(len(v) for v in adj.values()) // 2)
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+expected output:
+
+Number of vertices: 4
+Number of edges: 4
+Cycle detected
+.....................................................................................................................
+-------------------------------------------------------------------------------------------------------------------------------
+Variation 4 – Detect a cycle using BFS
+Question: Implement cycle detection using BFS instead of DFS.
+
+-----
+Where to add: Below detect_cycle() and above the input section, add:
+
+
+
+def has_cycle_bfs(adj):
+
+    visited = set()
+
+    for start in adj:
+
+        if start not in visited:
+
+            queue = [(start, -1)]
+            visited.add(start)
+
+            while queue:
+
+                node, parent = queue.pop(0)
+
+                for neighbour in adj[node]:
+
+                    if neighbour not in visited:
+
+                        visited.add(neighbour)
+                        queue.append((neighbour, node))
+
+                    elif neighbour != parent:
+                        return True
+
+    return False
+
+-------
+
+At the bottom of the main program, add:
+
+print("BFS cycle detection:", has_cycle_bfs(adj))
+
+---------------------------------------------------------------------------------------------------
+Expected output:
+
+BFS cycle detection: True
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+========================================================================================================================
+QUESTION G2 – BFS TRAVERSAL, SHORTEST DISTANCE AND PATH FINDING
+========================================================================================================================
+
+QUESTION:
+
+Write a Python program to:
+
+1. Create an undirected graph using an adjacency list.
+2. Perform BFS traversal starting from a given source node.
+3. Find the shortest distance between two vertices.
+4. Print the shortest path between the source and destination.
+5. If the destination is unreachable, print "No path exists".
+
+----------------------------------------------------------------------------------------------------
+WHERE TO ADD:
+----------------------------------------------------------------------------------------------------
+
+Create a NEW file named:
+
+graph_q2.py
+
+Do NOT modify graph.py or any original project file.
+
+Copy the COMPLETE CODE below into graph_q2.py.
+
+----------------------------------------------------------------------------------------------------
+COMPLETE CODE:
+----------------------------------------------------------------------------------------------------
+
+from collections import deque
+
+
+# FUNCTION 1: Build an undirected graph
+
+def build_graph(edges):
+
+    adj = {}
+
+    for u, v in edges:
+        adj.setdefault(u, []).append(v)
+        adj.setdefault(v, []).append(u)
+
+    return adj
+
+
+# FUNCTION 2: BFS traversal
+
+def bfs_traversal(adj, start):
+
+    visited = set()
+    queue = deque([start])
+
+    visited.add(start)
+
+    while queue:
+
+        node = queue.popleft()
+
+        print(node, end=" ")
+
+        for neighbour in adj[node]:
+
+            if neighbour not in visited:
+                visited.add(neighbour)
+                queue.append(neighbour)
+
+
+# FUNCTION 3: Find shortest distance and path
+
+def shortest_path(adj, source, destination):
+
+    queue = deque([source])
+
+    visited = {source}
+
+    parent = {source: None}
+
+    while queue:
+
+        node = queue.popleft()
+
+        if node == destination:
+            break
+
+        for neighbour in adj[node]:
+
+            if neighbour not in visited:
+
+                visited.add(neighbour)
+
+                parent[neighbour] = node
+
+                queue.append(neighbour)
+
+    # Check whether destination was reached
+
+    if destination not in visited:
+        return None, None
+
+    # Reconstruct shortest path
+
+    path = []
+    current = destination
+
+    while current is not None:
+
+        path.append(current)
+        current = parent[current]
+
+    path.reverse()
+
+    distance = len(path) - 1
+
+    return distance, path
+
+
+----------------------------------------------------------------------------------------------------
+# INPUT
+----------------------------------------------------------------------------------------------------
+
+edges = [
+    (1, 2),
+    (1, 3),
+    (2, 4),
+    (2, 5),
+    (3, 6),
+    (5, 7),
+    (6, 7)
+]
+
+source = 1
+destination = 7
+
+
+----------------------------------------------------------------------------------------------------
+# MAIN PROGRAM
+----------------------------------------------------------------------------------------------------
+
+adj = build_graph(edges)
+
+print("Adjacency List:")
+print(adj)
+
+print("\nBFS Traversal:")
+
+bfs_traversal(adj, source)
+
+print()
+
+distance, path = shortest_path(adj, source, destination)
+
+if distance is not None:
+
+    print("Shortest Distance:", distance)
+
+    print("Shortest Path:", path)
+
+else:
+
+    print("No path exists")
+
+
+----------------------------------------------------------------------------------------------------
+EXPECTED OUTPUT:
+----------------------------------------------------------------------------------------------------
+
+Adjacency List:
+{1: [2, 3], 2: [1, 4, 5], 3: [1, 6], 4: [2], 5: [2, 7], 6: [3, 7], 7: [5, 6]}
+
+BFS Traversal:
+1 2 3 4 5 6 7
+
+Shortest Distance: 3
+
+Shortest Path: [1, 2, 5, 7]
+
+
+........................................................................................................................
+POSSIBLE VARIATIONS OF QUESTION G2
+........................................................................................................................
+
+----------------------------------------------------------------------------------------------------
+VARIATION 1 – CHANGE THE SOURCE NODE
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Perform BFS starting from node 3 instead of node 1.
+
+WHERE TO MODIFY:
+
+Find the INPUT section.
+
+CHANGE:
+
+source = 1
+
+TO:
+
+source = 3
+
+EXPECTED OUTPUT:
+
+BFS Traversal:
+3 1 6 2 7 4 5
+
+Shortest Distance: 2
+
+Shortest Path: [3, 6, 7]
+
+Explanation:
+BFS starts from node 3 and visits its immediate neighbours first.
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 2 – CHANGE THE DESTINATION NODE
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Find the shortest path from node 1 to node 4.
+
+WHERE TO MODIFY:
+
+In the INPUT section, change:
+
+destination = 7
+
+TO:
+
+destination = 4
+
+EXPECTED OUTPUT:
+
+Shortest Distance: 2
+
+Shortest Path: [1, 2, 4]
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 3 – DESTINATION IS UNREACHABLE
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Modify the graph so that the destination is disconnected.
+
+WHERE TO MODIFY:
+
+Replace the COMPLETE INPUT section with:
+
+edges = [
+    (1, 2),
+    (2, 3),
+    (4, 5),
+    (5, 6)
+]
+
+source = 1
+destination = 6
+
+EXPECTED OUTPUT:
+
+No path exists
+
+IMPORTANT:
+BFS cannot reach node 6 from node 1 because they belong to different connected components.
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 4 – PRINT ONLY THE SHORTEST DISTANCE
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Display only the shortest distance instead of the path.
+
+WHERE TO MODIFY:
+
+Find the MAIN PROGRAM.
+
+REPLACE:
+
+if distance is not None:
+
+    print("Shortest Distance:", distance)
+
+    print("Shortest Path:", path)
+
+else:
+
+    print("No path exists")
+
+WITH:
+
+if distance is not None:
+    print("Shortest Distance:", distance)
+else:
+    print("No path exists")
+
+EXPECTED OUTPUT:
+
+Shortest Distance: 3
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 5 – COUNT THE NUMBER OF NODES VISITED BY BFS
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Count how many vertices are visited during BFS traversal.
+
+WHERE TO ADD:
+
+Inside bfs_traversal(), add this line immediately after:
+
+visited.add(start)
+
+ADD:
+
+count = 0
+
+Then inside the while loop, immediately after:
+
+node = queue.popleft()
+
+ADD:
+
+count += 1
+
+Finally, after the while loop ends, add:
+
+print("\nTotal nodes visited:", count)
+
+EXPECTED OUTPUT FOR ORIGINAL INPUT:
+
+Total nodes visited: 7
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 6 – FIND SHORTEST DISTANCES FROM ONE SOURCE TO ALL NODES
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Find the shortest distance from the source node to every reachable vertex.
+
+WHERE TO ADD:
+
+Add this NEW function BELOW shortest_path() and ABOVE the INPUT section.
+
+def all_shortest_distances(adj, source):
+
+    distance = {source: 0}
+
+    queue = deque([source])
+
+    while queue:
+
+        node = queue.popleft()
+
+        for neighbour in adj[node]:
+
+            if neighbour not in distance:
+
+                distance[neighbour] = distance[node] + 1
+
+                queue.append(neighbour)
+
+    return distance
+
+
+WHERE TO ADD IN MAIN PROGRAM:
+
+After:
+
+adj = build_graph(edges)
+
+ADD:
+
+distances = all_shortest_distances(adj, source)
+
+print("\nShortest distances from source:")
+
+for node in sorted(distances):
+    print(node, ":", distances[node])
+
+EXPECTED OUTPUT FOR ORIGINAL INPUT:
+
+Shortest distances from source:
+1 : 0
+2 : 1
+3 : 1
+4 : 2
+5 : 2
+6 : 2
+7 : 3
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 7 – CHECK WHETHER A PATH EXISTS
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Check whether a path exists between two given vertices.
+
+WHERE TO ADD:
+
+Add this function BELOW shortest_path() and ABOVE the INPUT section.
+
+def path_exists(adj, source, destination):
+
+    distance, path = shortest_path(adj, source, destination)
+
+    return distance is not None
+
+
+WHERE TO ADD IN MAIN PROGRAM:
+
+At the bottom, add:
+
+print("Path exists:", path_exists(adj, source, destination))
+
+EXPECTED OUTPUT:
+
+Path exists: True
+
+If you use Variation 3 input:
+
+Path exists: False
+
+
+........................................................................................................................
+EXPLANATION – IMPORTANT CONCEPTS FOR VIVA
+........................................................................................................................
+
+1. BFS:
+   Breadth First Search explores vertices level by level.
+
+2. QUEUE:
+   BFS uses a queue that follows FIFO (First In, First Out).
+
+3. deque:
+   Python's deque supports efficient insertion and removal from both ends.
+
+4. popleft():
+   Removes the first element from the queue.
+
+5. VISITED:
+   Prevents visiting the same vertex repeatedly.
+
+6. PARENT:
+   Stores the previous vertex used to reach the current vertex.
+   It helps reconstruct the shortest path.
+
+7. SHORTEST DISTANCE:
+   In an unweighted graph, BFS finds the minimum number of edges
+   between two reachable vertices.
+
+8. PATH:
+   The sequence of vertices from source to destination.
+
+9. DISCONNECTED GRAPH:
+   A graph in which some vertices cannot be reached from other vertices.
+
+10. BFS VS DFS:
+    BFS uses a queue.
+    DFS uses a stack or recursion.
+
+
+----------------------------------------------------------------------------------------------------
+TIME AND SPACE COMPLEXITY:
+----------------------------------------------------------------------------------------------------
+
+Building adjacency list: O(V + E)
+
+BFS traversal: O(V + E)
+
+Shortest path using BFS: O(V + E)
+
+All shortest distances using BFS: O(V + E)
+
+Space complexity: O(V + E)
+
+
+////////////////////////////////// END OF QUESTION G2 //////////////////////////////////
+
+========================================================================================================================
+QUESTION G3 – CONNECTED COMPONENTS, DEGREE DISTRIBUTION AND ISOLATED VERTICES
+========================================================================================================================
+
+QUESTION:
+
+Write a Python program to:
+
+1. Create an undirected graph using an adjacency list.
+2. Find the degree of every vertex.
+3. Count the number of connected components.
+4. Find all isolated vertices.
+5. Display the size of every connected component.
+
+----------------------------------------------------------------------------------------------------
+WHERE TO ADD:
+----------------------------------------------------------------------------------------------------
+
+Create a NEW file named:
+
+graph_q3.py
+
+Do NOT modify graph.py or any original project file.
+
+Copy the COMPLETE CODE below into graph_q3.py.
+
+----------------------------------------------------------------------------------------------------
+COMPLETE CODE:
+----------------------------------------------------------------------------------------------------
+
+# FUNCTION 1: Build an undirected graph
+
+def build_graph(vertices, edges):
+
+    adj = {}
+
+    # Create all vertices, including isolated vertices
+    for node in vertices:
+        adj[node] = []
+
+    # Add undirected edges
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+
+    return adj
+
+
+# FUNCTION 2: Calculate degree of every vertex
+
+def calculate_degree(adj):
+
+    degree = {}
+
+    for node in adj:
+        degree[node] = len(adj[node])
+
+    return degree
+
+
+# FUNCTION 3: Find connected components using DFS
+
+def connected_components(adj):
+
+    visited = set()
+    components = []
+
+    for node in adj:
+
+        if node not in visited:
+
+            stack = [node]
+            visited.add(node)
+
+            component = []
+
+            while stack:
+
+                current = stack.pop()
+                component.append(current)
+
+                for neighbour in adj[current]:
+
+                    if neighbour not in visited:
+
+                        visited.add(neighbour)
+                        stack.append(neighbour)
+
+            components.append(component)
+
+    return components
+
+
+# FUNCTION 4: Find isolated vertices
+
+def find_isolated(adj):
+
+    isolated = []
+
+    for node in adj:
+
+        if len(adj[node]) == 0:
+            isolated.append(node)
+
+    return isolated
+
+
+----------------------------------------------------------------------------------------------------
+# INPUT
+----------------------------------------------------------------------------------------------------
+
+vertices = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+edges = [
+    (1, 2),
+    (2, 3),
+    (3, 1),
+    (4, 5),
+    (7, 8),
+    (8, 9),
+    (9, 7)
+]
+
+
+----------------------------------------------------------------------------------------------------
+# MAIN PROGRAM
+----------------------------------------------------------------------------------------------------
+
+adj = build_graph(vertices, edges)
+
+print("Adjacency List:")
+print(adj)
+
+# Calculate degree
+
+degree = calculate_degree(adj)
+
+print("\nDegree of each vertex:")
+
+for node in sorted(degree):
+    print(node, ":", degree[node])
+
+# Find connected components
+
+components = connected_components(adj)
+
+print("\nConnected Components:")
+
+for i, component in enumerate(components, 1):
+    print("Component", i, ":", sorted(component))
+
+print("Number of connected components:", len(components))
+
+# Find component sizes
+
+sizes = [len(component) for component in components]
+
+print("Component sizes:", sorted(sizes, reverse=True))
+
+# Find isolated vertices
+
+isolated = find_isolated(adj)
+
+print("Isolated vertices:", isolated)
+
+print("Number of isolated vertices:", len(isolated))
+
+
+----------------------------------------------------------------------------------------------------
+EXPECTED OUTPUT:
+----------------------------------------------------------------------------------------------------
+
+Adjacency List:
+{1: [2, 3], 2: [1, 3], 3: [2, 1], 4: [5], 5: [4], 6: [], 7: [8, 9], 8: [7, 9], 9: [8, 7]}
+
+Degree of each vertex:
+1 : 2
+2 : 2
+3 : 2
+4 : 1
+5 : 1
+6 : 0
+7 : 2
+8 : 2
+9 : 2
+
+Connected Components:
+Component 1 : [1, 2, 3]
+Component 2 : [4, 5]
+Component 3 : [6]
+Component 4 : [7, 8, 9]
+
+Number of connected components: 4
+
+Component sizes: [3, 3, 2, 1]
+
+Isolated vertices: [6]
+Number of isolated vertices: 1
+
+
+........................................................................................................................
+POSSIBLE VARIATIONS OF QUESTION G3
+........................................................................................................................
+
+----------------------------------------------------------------------------------------------------
+VARIATION 1 – GRAPH WITH ONLY ONE CONNECTED COMPONENT
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Modify the graph so that all vertices belong to one connected component.
+
+WHERE TO MODIFY:
+
+Replace the INPUT section with:
+
+vertices = [1, 2, 3, 4, 5, 6]
+
+edges = [
+    (1, 2),
+    (2, 3),
+    (3, 4),
+    (4, 5),
+    (5, 6)
+]
+
+EXPECTED OUTPUT:
+
+Number of connected components: 1
+
+Component sizes: [6]
+
+Isolated vertices: []
+
+Number of isolated vertices: 0
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 2 – FIND THE LARGEST CONNECTED COMPONENT
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Find the largest connected component and print its vertices.
+
+WHERE TO ADD:
+
+In the MAIN PROGRAM, immediately after:
+
+components = connected_components(adj)
+
+ADD:
+
+largest = max(components, key=len)
+
+print("Largest component:", sorted(largest))
+print("Largest component size:", len(largest))
+
+EXPECTED OUTPUT FOR ORIGINAL INPUT:
+
+Largest component: [1, 2, 3]
+Largest component size: 3
+
+NOTE:
+There are two components of size 3. Python returns the first one encountered.
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 3 – COUNT VERTICES HAVING DEGREE GREATER THAN OR EQUAL TO 2
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Count how many vertices have degree at least 2.
+
+WHERE TO ADD:
+
+In the MAIN PROGRAM, immediately after:
+
+degree = calculate_degree(adj)
+
+ADD:
+
+count = 0
+
+for node in degree:
+    if degree[node] >= 2:
+        count += 1
+
+print("Vertices with degree >= 2:", count)
+
+EXPECTED OUTPUT:
+
+Vertices with degree >= 2: 6
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 4 – FIND THE HIGHEST-DEGREE VERTEX
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Find the vertex having the highest degree.
+
+If multiple vertices have the same degree, select the smallest vertex ID.
+
+WHERE TO ADD:
+
+Immediately after:
+
+degree = calculate_degree(adj)
+
+ADD:
+
+highest = max(degree, key=lambda x: (degree[x], -x))
+
+print("Highest degree vertex:", highest)
+print("Highest degree:", degree[highest])
+
+EXPECTED OUTPUT:
+
+Highest degree vertex: 1
+Highest degree: 2
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 5 – FIND THE LOWEST-DEGREE NON-ISOLATED VERTEX
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Find the vertex having the lowest degree, excluding isolated vertices.
+
+WHERE TO ADD:
+
+Immediately after:
+
+degree = calculate_degree(adj)
+
+ADD:
+
+non_isolated = [node for node in degree if degree[node] > 0]
+
+lowest = min(non_isolated, key=lambda x: (degree[x], x))
+
+print("Lowest degree non-isolated vertex:", lowest)
+print("Degree:", degree[lowest])
+
+EXPECTED OUTPUT:
+
+Lowest degree non-isolated vertex: 4
+Degree: 1
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 6 – COUNT THE NUMBER OF EDGES
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Calculate the total number of undirected edges.
+
+WHERE TO ADD:
+
+In the MAIN PROGRAM, immediately after:
+
+adj = build_graph(vertices, edges)
+
+ADD:
+
+edge_count = sum(len(adj[node]) for node in adj) // 2
+
+print("Number of edges:", edge_count)
+
+EXPECTED OUTPUT:
+
+Number of edges: 7
+
+IMPORTANT:
+Every undirected edge is stored twice in the adjacency list.
+Therefore, divide the total degree by 2.
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 7 – FIND THE DEGREE DISTRIBUTION
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Count how many vertices have each degree.
+
+WHERE TO ADD:
+
+Add this function BELOW find_isolated() and ABOVE the INPUT section.
+
+def degree_distribution(adj):
+
+    distribution = {}
+
+    for node in adj:
+
+        d = len(adj[node])
+
+        distribution[d] = distribution.get(d, 0) + 1
+
+    return distribution
+
+WHERE TO ADD IN MAIN PROGRAM:
+
+After:
+
+degree = calculate_degree(adj)
+
+ADD:
+
+distribution = degree_distribution(adj)
+
+print("Degree Distribution:", distribution)
+
+EXPECTED OUTPUT:
+
+Degree Distribution: {2: 6, 1: 2, 0: 1}
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 8 – CHECK WHETHER TWO VERTICES BELONG TO THE SAME COMPONENT
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Check whether two given vertices belong to the same connected component.
+
+WHERE TO ADD:
+
+Add this function BELOW connected_components() and ABOVE find_isolated().
+
+def same_component(adj, a, b):
+
+    if a not in adj or b not in adj:
+        return False
+
+    visited = set()
+    stack = [a]
+
+    while stack:
+
+        node = stack.pop()
+
+        if node == b:
+            return True
+
+        if node not in visited:
+
+            visited.add(node)
+
+            for neighbour in adj[node]:
+
+                if neighbour not in visited:
+                    stack.append(neighbour)
+
+    return False
+
+WHERE TO ADD IN MAIN PROGRAM:
+
+At the bottom, add:
+
+print("1 and 3 in same component:", same_component(adj, 1, 3))
+print("1 and 5 in same component:", same_component(adj, 1, 5))
+
+EXPECTED OUTPUT:
+
+1 and 3 in same component: True
+1 and 5 in same component: False
+
+
+........................................................................................................................
+EXPLANATION – IMPORTANT CONCEPTS FOR VIVA
+........................................................................................................................
+
+1. CONNECTED GRAPH:
+   Every vertex can be reached from every other vertex.
+
+2. CONNECTED COMPONENT:
+   A maximal group of vertices where every vertex is reachable
+   from every other vertex in that group.
+
+3. ISOLATED VERTEX:
+   A vertex having degree zero.
+
+4. DEGREE:
+   Number of neighbours connected to a vertex.
+
+5. DEGREE DISTRIBUTION:
+   Number of vertices having each degree value.
+
+6. DFS:
+   Depth First Search explores one path deeply before backtracking.
+
+7. STACK:
+   Uses LIFO – Last In, First Out.
+
+8. EDGE COUNT:
+   In an undirected graph, total degree divided by 2 gives edge count.
+
+9. DISCONNECTED GRAPH:
+   A graph having more than one connected component.
+
+10. MAXIMAL COMPONENT:
+    A connected component that cannot be extended by adding another
+    vertex from the graph while keeping it connected.
+
+
+----------------------------------------------------------------------------------------------------
+TIME AND SPACE COMPLEXITY:
+----------------------------------------------------------------------------------------------------
+
+Building adjacency list: O(V + E)
+
+Degree calculation: O(V)
+
+Connected components using DFS: O(V + E)
+
+Finding isolated vertices: O(V)
+
+Degree distribution: O(V)
+
+Space complexity: O(V + E)
+
+
+////////////////////////////////// END OF QUESTION G3 //////////////////////////////////
+
+========================================================================================================================
+QUESTION G4 – EDGE INSERTION, EDGE DELETION AND EDGE SEARCHING
+========================================================================================================================
+
+QUESTION:
+
+Write a Python program to:
+
+1. Create an undirected graph using an adjacency list.
+2. Insert a new edge between two vertices.
+3. Delete an existing edge.
+4. Search whether an edge exists.
+5. Display the updated adjacency list after each operation.
+
+----------------------------------------------------------------------------------------------------
+WHERE TO ADD:
+----------------------------------------------------------------------------------------------------
+
+Create a NEW file named:
+
+graph_q4.py
+
+Do NOT modify graph.py or any original project file.
+
+Copy the COMPLETE CODE below into graph_q4.py.
+
+----------------------------------------------------------------------------------------------------
+COMPLETE CODE:
+----------------------------------------------------------------------------------------------------
+
+# FUNCTION 1: Build an undirected graph
+
+def build_graph(edges):
+
+    adj = {}
+
+    for u, v in edges:
+
+        adj.setdefault(u, [])
+        adj.setdefault(v, [])
+
+        if v not in adj[u]:
+            adj[u].append(v)
+
+        if u not in adj[v]:
+            adj[v].append(u)
+
+    return adj
+
+
+# FUNCTION 2: Insert an edge
+
+def insert_edge(adj, u, v):
+
+    adj.setdefault(u, [])
+    adj.setdefault(v, [])
+
+    if u == v:
+        print("Self-loop not allowed")
+        return
+
+    if v in adj[u]:
+        print("Edge already exists")
+        return
+
+    adj[u].append(v)
+    adj[v].append(u)
+
+    print("Edge inserted:", (u, v))
+
+
+# FUNCTION 3: Delete an edge
+
+def delete_edge(adj, u, v):
+
+    if u not in adj or v not in adj:
+        print("Edge does not exist")
+        return
+
+    if v not in adj[u]:
+        print("Edge does not exist")
+        return
+
+    adj[u].remove(v)
+    adj[v].remove(u)
+
+    print("Edge deleted:", (u, v))
+
+
+# FUNCTION 4: Search an edge
+
+def search_edge(adj, u, v):
+
+    if u in adj and v in adj[u]:
+        return True
+
+    return False
+
+
+# FUNCTION 5: Display graph
+
+def display_graph(adj):
+
+    for node in sorted(adj):
+        print(node, ":", sorted(adj[node]))
+
+
+----------------------------------------------------------------------------------------------------
+# INPUT
+----------------------------------------------------------------------------------------------------
+
+edges = [
+    (1, 2),
+    (1, 3),
+    (2, 4),
+    (3, 4)
+]
+
+----------------------------------------------------------------------------------------------------
+# MAIN PROGRAM
+----------------------------------------------------------------------------------------------------
+
+adj = build_graph(edges)
+
+print("Original Graph:")
+display_graph(adj)
+
+
+# Insert an edge
+
+print("\nAfter inserting edge (2, 3):")
+
+insert_edge(adj, 2, 3)
+
+display_graph(adj)
+
+
+# Search an edge
+
+print("\nSearching edge (2, 3):")
+
+if search_edge(adj, 2, 3):
+    print("Edge exists")
+else:
+    print("Edge does not exist")
+
+
+# Delete an edge
+
+print("\nAfter deleting edge (1, 3):")
+
+delete_edge(adj, 1, 3)
+
+display_graph(adj)
+
+
+# Search deleted edge
+
+print("\nSearching edge (1, 3):")
+
+if search_edge(adj, 1, 3):
+    print("Edge exists")
+else:
+    print("Edge does not exist")
+
+
+----------------------------------------------------------------------------------------------------
+EXPECTED OUTPUT:
+----------------------------------------------------------------------------------------------------
+
+Original Graph:
+1 : [2, 3]
+2 : [1, 4]
+3 : [1, 4]
+4 : [2, 3]
+
+After inserting edge (2, 3):
+Edge inserted: (2, 3)
+1 : [2, 3]
+2 : [1, 3, 4]
+3 : [1, 2, 4]
+4 : [2, 3]
+
+Searching edge (2, 3):
+Edge exists
+
+After deleting edge (1, 3):
+Edge deleted: (1, 3)
+1 : [2]
+2 : [1, 3, 4]
+3 : [2, 4]
+4 : [2, 3]
+
+Searching edge (1, 3):
+Edge does not exist
+
+
+........................................................................................................................
+POSSIBLE VARIATIONS OF QUESTION G4
+........................................................................................................................
+
+----------------------------------------------------------------------------------------------------
+VARIATION 1 – INSERT A DIFFERENT EDGE
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Insert edge (1, 4) instead of (2, 3).
+
+WHERE TO MODIFY:
+
+Find:
+
+insert_edge(adj, 2, 3)
+
+REPLACE WITH:
+
+insert_edge(adj, 1, 4)
+
+EXPECTED OUTPUT:
+
+Edge inserted: (1, 4)
+
+Updated adjacency list:
+
+1 : [2, 3, 4]
+2 : [1, 4]
+3 : [1, 4]
+4 : [1, 2, 3]
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 2 – INSERT AN EDGE THAT ALREADY EXISTS
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Try inserting an edge that is already present.
+
+WHERE TO MODIFY:
+
+Change:
+
+insert_edge(adj, 2, 3)
+
+TO:
+
+insert_edge(adj, 1, 2)
+
+EXPECTED OUTPUT:
+
+Edge already exists
+
+IMPORTANT:
+The graph must not contain duplicate edges.
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 3 – DELETE A DIFFERENT EDGE
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Delete edge (2, 4) instead of (1, 3).
+
+WHERE TO MODIFY:
+
+Find:
+
+delete_edge(adj, 1, 3)
+
+REPLACE WITH:
+
+delete_edge(adj, 2, 4)
+
+EXPECTED OUTPUT:
+
+Edge deleted: (2, 4)
+
+Updated adjacency list:
+
+1 : [2, 3]
+2 : [1]
+3 : [1, 4]
+4 : [3]
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 4 – DELETE AN EDGE THAT DOES NOT EXIST
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Try deleting edge (1, 4), which does not exist in the original graph.
+
+WHERE TO MODIFY:
+
+Change:
+
+delete_edge(adj, 1, 3)
+
+TO:
+
+delete_edge(adj, 1, 4)
+
+EXPECTED OUTPUT:
+
+Edge does not exist
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 5 – COUNT EDGES AFTER INSERTION
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Display the total number of edges after inserting a new edge.
+
+WHERE TO ADD:
+
+Immediately after:
+
+insert_edge(adj, 2, 3)
+
+ADD:
+
+edge_count = sum(len(adj[node]) for node in adj) // 2
+
+print("Total edges:", edge_count)
+
+EXPECTED OUTPUT:
+
+Total edges: 5
+
+EXPLANATION:
+The original graph contains 4 edges.
+One new edge is inserted.
+Therefore, total edges = 5.
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 6 – FIND THE DEGREE AFTER INSERTION
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Find the degree of vertex 2 after inserting edge (2, 3).
+
+WHERE TO ADD:
+
+Immediately after:
+
+insert_edge(adj, 2, 3)
+
+ADD:
+
+print("Degree of vertex 2:", len(adj[2]))
+
+EXPECTED OUTPUT:
+
+Degree of vertex 2: 3
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 7 – DISPLAY ALL NEIGHBOURS OF A VERTEX
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Display all neighbours of vertex 3.
+
+WHERE TO ADD:
+
+At the bottom of the MAIN PROGRAM, ADD:
+
+node = 3
+
+print("Neighbours of vertex", node, ":", sorted(adj[node]))
+
+EXPECTED OUTPUT AFTER THE ORIGINAL OPERATIONS:
+
+Neighbours of vertex 3 : [2, 4]
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 8 – REMOVE A VERTEX AND ALL ITS EDGES
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Delete vertex 3 and all edges connected to it.
+
+WHERE TO ADD:
+
+Add this function BELOW display_graph() and ABOVE the INPUT section.
+
+def delete_vertex(adj, node):
+
+    if node not in adj:
+        print("Vertex does not exist")
+        return
+
+    for neighbour in list(adj[node]):
+        adj[neighbour].remove(node)
+
+    del adj[node]
+
+    print("Vertex deleted:", node)
+
+
+WHERE TO ADD IN MAIN PROGRAM:
+
+At the bottom, add:
+
+delete_vertex(adj, 3)
+
+print("Graph after deleting vertex 3:")
+display_graph(adj)
+
+EXPECTED OUTPUT AFTER THE ORIGINAL MAIN PROGRAM:
+
+Vertex deleted: 3
+
+Graph after deleting vertex 3:
+1 : [2]
+2 : [1, 4]
+4 : [2]
+
+
+........................................................................................................................
+EXPLANATION – IMPORTANT CONCEPTS FOR VIVA
+........................................................................................................................
+
+1. ADJACENCY LIST:
+   Stores each vertex and its neighbouring vertices.
+
+2. INSERT EDGE:
+   Add each vertex to the other's neighbour list.
+
+3. DELETE EDGE:
+   Remove each vertex from the other's neighbour list.
+
+4. UNDIRECTED GRAPH:
+   Every edge must be represented in both directions.
+
+5. SEARCH EDGE:
+   Check whether v belongs to adj[u].
+
+6. DEGREE:
+   Number of neighbours of a vertex.
+
+7. SELF-LOOP:
+   An edge connecting a vertex to itself.
+
+8. DUPLICATE EDGE:
+   An edge that already exists in the graph.
+
+9. DELETE VERTEX:
+   Remove the vertex and all its connected edges.
+
+10. EDGE COUNT:
+    Total adjacency entries divided by 2.
+
+
+----------------------------------------------------------------------------------------------------
+TIME AND SPACE COMPLEXITY:
+----------------------------------------------------------------------------------------------------
+
+Building graph: O(V + E)
+
+Searching edge using adjacency list: O(degree(u))
+
+Inserting edge: O(degree(u) + degree(v)) in this list-based implementation
+
+Deleting edge: O(degree(u) + degree(v))
+
+Displaying graph: O(V + E)
+
+Space complexity: O(V + E)
+
+
+////////////////////////////////// END OF QUESTION G4 //////////////////////////////////
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

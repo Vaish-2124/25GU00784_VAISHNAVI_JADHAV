@@ -1,0 +1,174 @@
+Let's create a separate Python file to calculate the degree of every student using the same dataset.
+Create a new file:
+practice6.py
+
+----------
+Add this code:
+
+from graph import load_graph
+
+# Load the original project graph
+adj = load_graph()
+
+# Calculate degree of every node
+for node in adj:
+    print("Student:", node,
+          "Degree:", len(adj[node]))
+
+# Find the student with highest degree
+highest = max(adj, key=lambda node: len(adj[node]))
+
+print("\nStudent with highest degree:", highest)
+print("Highest degree:", len(adj[highest]))
+
+------------------------------------------------------------------------------
+EXPECTED OUTPUT:
+
+Student: 1 Degree: ...
+Student: 2 Degree: ...
+Student: 3 Degree: ...
+...
+Student with highest degree: ...
+Highest degree: ...
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+Question B1 – Run Katz with different parameters
+Exam question: Run Katz with beta = 0.05 and path lengths 2 to 4 instead of beta = 0.1 and lengths 2 to 6.
+---------
+Step 1: Create a new file
+Create exam_q1.py in your project folder.
+Step 2: Paste the complete code
+
+
+from graph import load_graph
+from katz import katz_scores
+from ranking import rank
+
+# Load original graph
+nodes, adj, adj_set = load_graph()
+
+# Calculate Katz with modified parameters
+scores = katz_scores(
+    nodes,
+    adj,
+    adj_set,
+    beta=0.05,
+    min_len=2,
+    max_len=4
+)
+
+# Rank scores
+ranked = rank(scores)
+
+# Display top 10
+print("Top 10 Katz predictions:")
+for u, v, score in ranked[:10]:
+    print(u, v, round(score, 6))
+
+----------------------------------------------------------------------------------------------------------
+Expected output
+
+he output will show 10 predicted non-existent edges and their scores, in descending order.
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+Question B2 – Degree of every node and highest-degree node
+Exam question: Print the degree of every node and the node with the highest degree.
+
+---------
+from graph import load_graph
+
+# Function to calculate degrees
+def q2_degrees(adj):
+
+    deg = {}
+
+    for node in adj:
+        deg[node] = len(adj[node])
+
+    best = max(deg, key=lambda x: (deg[x], -x))
+
+    return deg, best, deg[best]
+
+
+# Load graph
+nodes, adj, adj_set = load_graph()
+
+# Call function
+deg, best, highest_degree = q2_degrees(adj)
+
+# Print every node's degree
+for node in sorted(deg):
+    print("Node:", node, "Degree:", deg[node])
+
+# Print highest degree
+print("\nHighest degree node:", best)
+print("Highest degree:", highest_degree)
+
+-----------------------------------------------------------------------------------------------------
+Expected output:
+
+Highest degree node: 107
+Highest degree: 87
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+Question B3 – Common Neighbours
+Exam question: Calculate the common neighbours score:
+\[
+CN(u,v)=|\Gamma(u)\cap\Gamma(v)|
+\]
+
+Rank all non-existent edges by this score and write the top K to CommonNeighbours.txt.
+
+----------------
+from graph import load_graph
+from ranking import rank, write_top_k
+
+
+# Function to calculate common neighbours
+def q3_common_neighbours(nodes, adj_set):
+
+    out = []
+
+    for i, u in enumerate(nodes):
+
+        for v in nodes[i + 1:]:
+
+            # Ignore existing edges
+            if v not in adj_set[u]:
+
+                common = adj_set[u] & adj_set[v]
+
+                score = len(common)
+
+                out.append((u, v, score))
+
+    return out
+
+
+# Load graph
+nodes, adj, adj_set = load_graph()
+
+# Calculate scores
+scores = q3_common_neighbours(nodes, adj_set)
+
+# Rank scores
+ranked = rank(scores)
+
+# Take K from user
+k = int(input("Enter K: "))
+
+# Write output
+write_top_k(
+    ranked,
+    k,
+    "CommonNeighbours.txt",
+    "Common Neighbours"
+)
+
+----------------------------------------------------------------------------------------------
+Enter:
+10
+------------------------
+Expected output
+(17, 94)    37
