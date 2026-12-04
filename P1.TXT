@@ -1,0 +1,435 @@
+========================================================================================================================
+
+# QUESTION J1 – JACCARD SCORE FOR ONE PAIR
+
+**QUESTION:** Calculate the Jaccard score for a given pair of nodes that are not directly connected.
+
+------------------------------------------------------------------------------------------------------------------------
+
+**WHERE TO CREATE THE FILE:**
+
+Create a new Python file named **`jaccard_q1.py`** in the same folder as `graph.py` and the dataset.
+
+Do not modify the original project files.
+
+------------------------------------------------------------------------------------------------------------------------
+
+**COMPLETE MAIN CODE:**
+
+```python
+from graph import load_graph
+
+
+def jaccard_pair(adj_set, a, b):
+
+    if a not in adj_set or b not in adj_set:
+        return None
+
+    if b in adj_set[a]:
+        return None
+
+    common = adj_set[a] & adj_set[b]
+
+    union_count = len(adj_set[a]) + len(adj_set[b]) - len(common)
+
+    return len(common) / union_count if union_count else 0.0
+
+
+nodes, adj, adj_set = load_graph()
+
+# Input nodes
+a = 285
+b = 303
+
+score = jaccard_pair(adj_set, a, b)
+
+if score is None:
+    print("Invalid pair or edge already exists.")
+else:
+    print("Pair:", (a, b))
+    print("Jaccard score:", round(score, 4))
+```
+
+------------------------------------------------------------------------------------------------------------------------
+
+**INPUT:**
+
+```python
+a = 285
+b = 303
+```
+
+**RUN:**
+
+```bash
+python jaccard_q1.py
+```
+
+------------------------------------------------------------------------------------------------------------------------
+
+**EXPECTED OUTPUT:**
+
+```text
+Pair: (285, 303)
+Jaccard score: 0.48
+```
+
+------------------------------------------------------------------------------------------------------------------------
+
+**VARIATIONS:**
+
+**VARIATION 1 – Change pair to (1, 153)**
+
+Replace:
+
+```python
+a = 285
+b = 303
+```
+
+With:
+
+```python
+a = 1
+b = 153
+```
+
+Expected output:
+
+```text
+Pair: (1, 153)
+Jaccard score: 0.6061
+```
+
+------------------------------
+
+**VARIATION 2 – Check an existing edge (1, 2)**
+
+Replace:
+
+```python
+a = 285
+b = 303
+```
+
+With:
+
+```python
+a = 1
+b = 2
+```
+
+Expected output:
+
+```text
+Invalid pair or edge already exists.
+```
+
+------------------------------
+
+**VARIATION 3 – Print common-neighbour count**
+
+Inside `jaccard_pair()`, immediately after:
+
+```python
+common = adj_set[a] & adj_set[b]
+```
+
+Add:
+
+```python
+print("Common neighbours:", sorted(common))
+print("Common count:", len(common))
+```
+
+For `(285, 303)`, expected count:
+
+```text
+Common count: 36
+```
+
+…………………………………………………………………………………………………………
+////////////////////////////////// END QUESTION J1
+//////////////////////////////////
+
+========================================================================================================================
+
+# QUESTION J2 – RANK ALL MISSING EDGES BY JACCARD AND WRITE TOP K
+
+**QUESTION:** Calculate the Jaccard score for every missing edge, rank the scores in descending order, print the top K results and save them to a text file.
+
+------------------------------------------------------------------------------------------------------------------------
+
+**WHERE TO CREATE THE FILE:**
+
+Create a new Python file named **`jaccard_q2.py`** in the same folder as:
+- `graph.py`
+- `jaccard.py`
+- `ranking.py`
+- `contact-high-school-proj-graph.txt`
+
+Do not modify the original project files.
+
+------------------------------------------------------------------------------------------------------------------------
+
+**COMPLETE MAIN CODE:**
+
+```python
+from graph import load_graph
+from jaccard import jaccard_scores
+from ranking import rank, write_top_k
+
+
+# Load dataset
+nodes, adj, adj_set = load_graph()
+
+# Input K
+k = int(input("Enter K: "))
+
+# Calculate Jaccard scores for all missing edges
+scored = jaccard_scores(nodes, adj_set)
+
+# Rank in descending order
+ranked = rank(scored)
+
+# Save top K results
+write_top_k(
+    ranked,
+    k,
+    "Jaccard_Practice.txt",
+    "Jaccard"
+)
+```
+
+------------------------------------------------------------------------------------------------------------------------
+
+**INPUT:**
+
+```text
+Enter K: 10
+```
+
+**RUN:**
+
+```bash
+python jaccard_q2.py
+```
+
+------------------------------------------------------------------------------------------------------------------------
+
+**EXPECTED OUTPUT:**
+
+Top edge:
+
+```text
+(276, 291)
+```
+
+Score:
+
+```text
+0.6666666667
+```
+
+File created in your project folder:
+
+```text
+Jaccard_Practice.txt
+```
+
+------------------------------------------------------------------------------------------------------------------------
+
+**VARIATIONS:**
+
+**VARIATION 1 – Find the top 5 edges**
+
+When the program asks:
+
+```text
+Enter K:
+```
+
+Enter:
+
+```text
+5
+```
+
+The program prints and saves the top 5 edges.
+
+------------------------------
+
+**VARIATION 2 – Find the top 50 edges**
+
+Enter:
+
+```text
+50
+```
+
+The program prints and saves the top 50 edges.
+
+------------------------------
+
+**VARIATION 3 – Change the output filename**
+
+Find this line in the main code:
+
+```python
+"Jaccard_Practice.txt",
+```
+
+Replace it with:
+
+```python
+"My_Jaccard.txt",
+```
+
+The output file will now be:
+
+```text
+My_Jaccard.txt
+```
+
+------------------------------
+
+**VARIATION 4 – Print only the best pair**
+
+Find:
+
+```python
+ranked = rank(scored)
+```
+
+Immediately below it, add:
+
+```python
+print("Best pair:", ranked[0])
+```
+
+Expected best pair:
+
+```text
+Best pair: (276, 291, 0.6666666666666666)
+```
+
+------------------------------
+
+**VARIATION 5 – Print the total number of missing-edge candidates**
+
+Immediately after:
+
+```python
+scored = jaccard_scores(nodes, adj_set)
+```
+
+Add:
+
+```python
+print("Total candidates:", len(scored))
+```
+
+Expected output:
+
+```text
+Total candidates: 47483
+```
+
+…………………………………………………………………………………………………………
+////////////////////////////////// END QUESTION J2
+//////////////////////////////////
+## J3 – Calculate Common Neighbours for All Missing Edges
+
+### 1. Create the file
+Create a new Python file named `jaccard_q3.py` in the **same folder** as `graph.py`, `ranking.py`, and the dataset.
+
+### 2. Complete Python code
+
+```python
+from graph import load_graph
+from ranking import rank, write_top_k
+
+
+def common_neighbour_scores(nodes, adj_set):
+    result = []
+
+    for i, u in enumerate(nodes):
+        for v in nodes[i + 1:]:
+            if v not in adj_set[u]:
+                score = len(adj_set[u] & adj_set[v])
+                result.append((u, v, score))
+
+    return result
+
+
+nodes, adj, adj_set = load_graph()
+
+k = int(input("Enter K: "))
+
+scored = common_neighbour_scores(nodes, adj_set)
+ranked = rank(scored)
+
+write_top_k(
+    ranked,
+    k,
+    "Common_Neighbours.txt",
+    "Common Neighbours"
+)
+```
+
+### 3. Input
+
+```text
+10
+```
+
+### 4. Run command
+
+```bash
+python jaccard_q3.py
+```
+
+### 5. Expected output
+
+```text
+Enter K: 10
+```
+
+The file `Common_Neighbours.txt` will be created.
+
+Top result:
+
+```text
+(17, 94)    37
+```
+
+### 6. Variations
+
+**Variation 1: Change the number of recommendations**
+
+Change:
+
+```python
+k = int(input("Enter K: "))
+```
+
+Input `5`, `20`, or `50` to generate a different number of recommendations.
+
+**Variation 2: Count candidates with zero common neighbours**
+
+Add this line immediately after:
+
+```python
+scored = common_neighbour_scores(nodes, adj_set)
+```
+
+Add:
+
+```python
+print("Zero-score candidates:", sum(1 for _, _, s in scored if s == 0))
+```
+
+This prints the number of missing-edge candidates with a common-neighbour score of zero.
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
