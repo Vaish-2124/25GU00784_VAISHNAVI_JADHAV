@@ -172,3 +172,821 @@ Enter:
 ------------------------
 Expected output
 (17, 94)    37
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+QUESTION Q2 – PRINT THE DEGREE OF EVERY NODE AND FIND THE NODE WITH THE HIGHEST DEGREE
+
+======================================================================
+
+QUESTION:
+
+Write a Python program to:
+
+1. Print the degree of every node in the graph.
+2. Find the node having the highest degree.
+3. Find the node having the lowest degree.
+4. Calculate the average degree of the graph.
+
+----------------------------------------------------------------------
+WHERE TO ADD:
+----------------------------------------------------------------------
+
+Create a NEW file named:
+
+q2_degrees.py
+
+Save it in the same folder as graph.py and the dataset.
+
+Do NOT modify any original project file.
+
+----------------------------------------------------------------------
+COMPLETE CODE:
+----------------------------------------------------------------------
+
+from graph import load_graph
+
+# FUNCTION: Calculate degree of every node
+
+def q2_degrees(adj):
+
+    deg = {x: len(adj[x]) for x in adj}
+
+    best = max(deg, key=lambda x: (deg[x], -x))
+
+    lowest = min(deg, key=lambda x: (deg[x], x))
+
+    return deg, best, deg[best], lowest, deg[lowest]
+
+
+# LOAD GRAPH
+
+nodes, adj, adj_set = load_graph()
+
+
+# CALCULATE DEGREES
+
+deg, best_node, highest_degree, lowest_node, lowest_degree = q2_degrees(adj)
+
+
+# PRINT DEGREE OF EVERY NODE
+
+print("Degree of every node:")
+
+for node in sorted(deg):
+    print("Node", node, ":", deg[node])
+
+
+# PRINT HIGHEST-DEGREE NODE
+
+print("\nNode with highest degree:", best_node)
+print("Highest degree:", highest_degree)
+
+
+# PRINT LOWEST-DEGREE NODE
+
+print("\nNode with lowest degree:", lowest_node)
+print("Lowest degree:", lowest_degree)
+
+
+# CALCULATE AVERAGE DEGREE
+
+average_degree = sum(deg.values()) / len(deg)
+
+print("\nAverage degree:", round(average_degree, 2))
+
+
+# TOTAL NUMBER OF NODES
+
+print("Total number of nodes:", len(nodes))
+
+
+----------------------------------------------------------------------
+INPUT:
+----------------------------------------------------------------------
+
+No manual input is required.
+
+The program automatically loads the existing dataset.
+
+----------------------------------------------------------------------
+RUN COMMAND:
+----------------------------------------------------------------------
+
+python q2_degrees.py
+
+----------------------------------------------------------------------
+EXPECTED OUTPUT:
+----------------------------------------------------------------------
+
+The program prints the degree of all 327 nodes.
+
+Beginning of output:
+
+Degree of every node:
+Node 1 : 26
+Node 2 : [degree calculated from dataset]
+Node 3 : [degree calculated from dataset]
+...
+
+Final output:
+
+Node with highest degree: 107
+Highest degree: 87
+
+Node with lowest degree: 325
+Lowest degree: 2
+
+Average degree: 35.58
+Total number of nodes: 327
+
+
+......................................................................
+POSSIBLE VARIATIONS OF QUESTION Q2
+......................................................................
+
+----------------------------------------------------------------------
+VARIATION 1 – FIND THE DEGREE OF A PARTICULAR NODE
+----------------------------------------------------------------------
+
+QUESTION:
+
+Find the degree of node 1.
+
+WHERE TO ADD:
+
+At the bottom of the original code, add:
+
+print("Degree of node 1:", deg[1])
+
+EXPECTED OUTPUT:
+
+Degree of node 1: 26
+
+For node 107, change deg[1] to deg[107].
+
+EXPECTED OUTPUT:
+
+Degree of node 107: 87
+
+
+----------------------------------------------------------------------
+VARIATION 2 – PRINT NODES HAVING DEGREE GREATER THAN OR EQUAL TO 50
+----------------------------------------------------------------------
+
+QUESTION:
+
+Print only nodes whose degree is at least 50.
+
+WHERE TO MODIFY:
+
+Replace the original printing loop:
+
+for node in sorted(deg):
+    print("Node", node, ":", deg[node])
+
+WITH:
+
+for node in sorted(deg):
+    if deg[node] >= 50:
+        print("Node", node, ":", deg[node])
+
+EXPECTED OUTPUT:
+
+Only nodes with degree 50 or more will be printed.
+
+
+----------------------------------------------------------------------
+VARIATION 3 – PRINT NODES IN DESCENDING ORDER OF DEGREE
+----------------------------------------------------------------------
+
+QUESTION:
+
+Print nodes from highest degree
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+QUESTION Q3 – ADD COMMON NEIGHBOURS AND RANK NON-EXISTENT EDGES
+
+======================================================================
+
+QUESTION:
+
+Add Common Neighbours (CN) as a new link-prediction method.
+
+Common Neighbours is defined as:
+
+CN(u, v) = |Γ(u) ∩ Γ(v)|
+
+Write a Python program to:
+
+1. Calculate the number of common neighbours for every non-existent edge.
+2. Rank all non-existent edges by their Common Neighbours score.
+3. Print the top K predicted edges.
+4. Save the top K results in CommonNeighbours.txt.
+
+----------------------------------------------------------------------
+WHERE TO ADD:
+----------------------------------------------------------------------
+
+Create a NEW Python file named:
+
+q3_common_neighbours.py
+
+Save it in the same folder as:
+
+graph.py
+ranking.py
+contact-high-school-proj-graph.txt
+
+Do NOT modify any original project file.
+
+----------------------------------------------------------------------
+COMPLETE CODE:
+----------------------------------------------------------------------
+
+from graph import load_graph
+from ranking import rank, write_top_k
+
+
+# FUNCTION: Calculate Common Neighbours score
+
+def q3_common_neighbours(nodes, adj_set):
+
+    out = []
+
+    for i, u in enumerate(nodes):
+
+        for v in nodes[i + 1:]:
+
+            # Consider only non-existent edges
+            if v not in adj_set[u]:
+
+                # Count common neighbours
+                common = len(adj_set[u] & adj_set[v])
+
+                out.append((u, v, common))
+
+    return out
+
+
+# LOAD GRAPH
+
+nodes, adj, adj_set = load_graph()
+
+
+# GET INPUT
+
+k = int(input("Enter K: "))
+
+
+# CALCULATE COMMON NEIGHBOURS SCORES
+
+scored = q3_common_neighbours(nodes, adj_set)
+
+
+# RANK ALL CANDIDATE EDGES
+
+ranked = rank(scored)
+
+
+# PRINT AND SAVE TOP K RESULTS
+
+write_top_k(ranked, k, "CommonNeighbours.txt", "Common Neighbours")
+
+
+----------------------------------------------------------------------
+INPUT:
+----------------------------------------------------------------------
+
+Enter K: 10
+
+----------------------------------------------------------------------
+RUN COMMAND:
+----------------------------------------------------------------------
+
+python q3_common_neighbours.py
+
+----------------------------------------------------------------------
+EXPECTED OUTPUT:
+----------------------------------------------------------------------
+
+Enter K: 10
+
+Top 10 by Common Neighbours  ->  CommonNeighbours.txt
+
+The first result will be:
+
+(17, 94) with score 37
+
+The program prints the remaining top-ranked edges and their scores.
+
+It also creates a file named:
+
+CommonNeighbours.txt
+
+The file contains the top 10 non-existent edges, their ranks, and their Common Neighbours scores.
+
+Check value:
+
+Top edge: (17, 94)
+Common Neighbours score: 37
+
+......................................................................
+POSSIBLE VARIATIONS OF QUESTION Q3
+......................................................................
+
+----------------------------------------------------------------------
+VARIATION 1 – CHANGE THE VALUE OF K
+----------------------------------------------------------------------
+
+QUESTION:
+
+Print the top 5 predicted edges instead of the top 10.
+
+WHERE TO MODIFY:
+
+In the input, enter:
+
+5
+
+EXPECTED OUTPUT:
+
+Top 5 by Common Neighbours  ->  CommonNeighbours.txt
+
+Only 5 ranked edges will be printed and saved in CommonNeighbours.txt.
+
+The first edge remains (17, 94), with score 37.
+
+----------------------------------------------------------------------
+VARIATION 2 – PRINT THE TOP 20 PREDICTED EDGES
+----------------------------------------------------------------------
+
+QUESTION:
+
+Print the top 20 predicted edges.
+
+WHERE TO MODIFY:
+
+Enter:
+
+20
+
+EXPECTED OUTPUT:
+
+Top 20 by Common Neighbours  ->  CommonNeighbours.txt
+
+The program prints and saves 20 ranked edges.
+
+----------------------------------------------------------------------
+VARIATION 3 – PRINT ONLY EDGES HAVING COMMON NEIGHBOURS SCORE GREATER THAN OR EQUAL TO 10
+----------------------------------------------------------------------
+
+QUESTION:
+
+Print only non-existent edges whose Common Neighbours score is at least 10.
+
+WHERE TO MODIFY:
+
+Find this part:
+
+ranked = rank(scored)
+
+REPLACE WITH:
+
+ranked = rank(scored)
+
+ranked = [edge for edge in ranked if edge[2] >= 10]
+
+EXPECTED OUTPUT:
+
+Only edges having Common Neighbours score greater than or equal to 10 are printed and saved.
+
+----------------------------------------------------------------------
+VARIATION 4 – PRINT THE COMMON NEIGHBOURS SCORE OF A PARTICULAR PAIR
+----------------------------------------------------------------------
+
+QUESTION:
+
+Find the Common Neighbours score between nodes 285 and 303.
+
+WHERE TO ADD:
+
+After loading the graph, add:
+
+u = 285
+v = 303
+
+score = len(adj_set[u] & adj_set[v])
+
+print("Common Neighbours score:", score)
+
+EXPECTED OUTPUT:
+
+Common Neighbours score: 36
+
+----------------------------------------------------------------------
+VARIATION 5 – PRINT THE ACTUAL COMMON NEIGHBOURS OF TWO NODES
+----------------------------------------------------------------------
+
+QUESTION:
+
+Print the common neighbours between nodes 285 and 303.
+
+WHERE TO ADD:
+
+After loading the graph, add:
+
+u = 285
+v = 303
+
+common = sorted(adj_set[u] & adj_set[v])
+
+print("Common neighbours:", common)
+print("Number of common neighbours:", len(common))
+
+EXPECTED OUTPUT:
+
+Number of common neighbours: 36
+
+The program also prints the list of 36 common neighbours.
+
+----------------------------------------------------------------------
+VARIATION 6 – SAVE THE TOP K RESULTS WITH A DIFFERENT FILENAME
+----------------------------------------------------------------------
+
+QUESTION:
+
+Save the results in CN_results.txt instead of CommonNeighbours.txt.
+
+WHERE TO MODIFY:
+
+Find:
+
+write_top_k(ranked, k, "CommonNeighbours.txt", "Common Neighbours")
+
+REPLACE WITH:
+
+write_top_k(ranked, k, "CN_results.txt", "Common Neighbours")
+
+EXPECTED OUTPUT:
+
+A new file named CN_results.txt is created with the top K results.
+
+----------------------------------------------------------------------
+VARIATION 7 – PRINT ONLY THE BEST P
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+QUESTION Q14 – PRINT A COMPLETE SUMMARY OF THE GRAPH
+
+======================================================================
+
+QUESTION:
+
+Write a Python program to print a summary of the graph containing:
+
+1. Total number of vertices (V).
+2. Total number of edges (E).
+3. Total possible undirected edges (U).
+4. Number of non-existent edges (U - E).
+5. Minimum degree.
+6. Maximum degree.
+7. Average degree.
+8. Number of isolated nodes.
+
+----------------------------------------------------------------------
+WHERE TO ADD:
+----------------------------------------------------------------------
+
+Create a NEW Python file named:
+
+q14_graph_summary.py
+
+Save it in the same folder as:
+
+graph.py
+contact-high-school-proj-graph.txt
+
+Do NOT modify any original project file.
+
+----------------------------------------------------------------------
+COMPLETE CODE:
+----------------------------------------------------------------------
+
+from graph import load_graph
+
+
+# FUNCTION: Calculate graph summary
+
+def q14_graph_summary(adj, n_nodes=None):
+
+    n = n_nodes or len(adj)
+
+    # Calculate total number of edges
+    e = sum(len(a) for a in adj.values()) // 2
+
+    # Calculate degree of every node
+    deg = [len(a) for a in adj.values()]
+
+    # Calculate total possible undirected edges
+    u = n * (n - 1) // 2
+
+    # Calculate graph summary
+    summary = {
+        "V": n,
+        "E": e,
+        "U": u,
+        "U-E": u - e,
+        "min_deg": min(deg),
+        "max_deg": max(deg),
+        "avg_deg": sum(deg) / len(deg),
+        "isolated": sum(1 for d in deg if d == 0)
+    }
+
+    return summary
+
+
+# LOAD GRAPH
+
+nodes, adj, adj_set = load_graph()
+
+
+# CALCULATE SUMMARY
+
+result = q14_graph_summary(adj, len(nodes))
+
+
+# PRINT GRAPH SUMMARY
+
+print("GRAPH SUMMARY")
+
+print("Total vertices (V):", result["V"])
+print("Total edges (E):", result["E"])
+print("Total possible edges (U):", result["U"])
+print("Non-existent edges (U-E):", result["U-E"])
+
+print("Minimum degree:", result["min_deg"])
+print("Maximum degree:", result["max_deg"])
+print("Average degree:", round(result["avg_deg"], 2))
+
+print("Number of isolated nodes:", result["isolated"])
+
+
+----------------------------------------------------------------------
+INPUT:
+----------------------------------------------------------------------
+
+No manual input is required.
+
+The program automatically loads the dataset:
+
+contact-high-school-proj-graph.txt
+
+----------------------------------------------------------------------
+RUN COMMAND:
+----------------------------------------------------------------------
+
+python q14_graph_summary.py
+
+----------------------------------------------------------------------
+EXPECTED OUTPUT:
+----------------------------------------------------------------------
+
+GRAPH SUMMARY
+Total vertices (V): 327
+Total edges (E): 5818
+Total possible edges (U): 53301
+Non-existent edges (U-E): 47483
+Minimum degree: 2
+Maximum degree: 87
+Average degree: 35.58
+Number of isolated nodes: 0
+
+
+......................................................................
+POSSIBLE VARIATIONS OF QUESTION Q14
+......................................................................
+
+----------------------------------------------------------------------
+VARIATION 1 – PRINT ONLY THE NUMBER OF VERTICES AND EDGES
+----------------------------------------------------------------------
+
+QUESTION:
+
+Print only the total number of vertices and total number of edges.
+
+WHERE TO MODIFY:
+
+In the MAIN PROGRAM, replace the complete printing section with:
+
+print("Total vertices:", result["V"])
+print("Total edges:", result["E"])
+
+EXPECTED OUTPUT:
+
+Total vertices: 327
+Total edges: 5818
+
+
+----------------------------------------------------------------------
+VARIATION 2 – CALCULATE THE NUMBER OF POSSIBLE EDGES
+----------------------------------------------------------------------
+
+QUESTION:
+
+Find the total number of possible undirected edges in the graph.
+
+FORMULA:
+
+U = V * (V - 1) / 2
+
+WHERE TO ADD:
+
+Inside the function, after calculating n, add:
+
+u = n * (n - 1) // 2
+
+print("Total possible edges:", u)
+
+EXPECTED OUTPUT:
+
+Total possible edges: 53301
+
+
+----------------------------------------------------------------------
+VARIATION 3 – FIND THE NUMBER OF NON-EXISTENT EDGES
+----------------------------------------------------------------------
+
+QUESTION:
+
+Calculate how many possible edges are missing from the graph.
+
+WHERE TO ADD:
+
+After calculating e and u, add:
+
+missing_edges = u - e
+
+print("Non-existent edges:", missing_edges)
+
+EXPECTED OUTPUT:
+
+Non-existent edges: 47483
+
+
+----------------------------------------------------------------------
+VARIATION 4 – PRINT ONLY MINIMUM AND MAXIMUM DEGREE
+----------------------------------------------------------------------
+
+QUESTION:
+
+Find the minimum and maximum degree of the graph.
+
+WHERE TO MODIFY:
+
+Replace the complete printing section with:
+
+print("Minimum degree:", result["min_deg"])
+print("Maximum degree:", result["max_deg"])
+
+EXPECTED OUTPUT:
+
+Minimum degree: 2
+Maximum degree: 87
+
+
+----------------------------------------------------------------------
+VARIATION 5 – FIND THE AVERAGE DEGREE
+----------------------------------------------------------------------
+
+QUESTION:
+
+Calculate the average degree of the graph.
+
+WHERE TO ADD:
+
+Add this code after calculating deg inside the function:
+
+average_degree = sum(deg) / len(deg)
+
+print("Average degree:", round(average_degree, 2))
+
+EXPECTED OUTPUT:
+
+Average degree: 35.58
+
+
+----------------------------------------------------------------------
+VARIATION 6 – COUNT ISOLATED NODES
+----------------------------------------------------------------------
+
+QUESTION:
+
+Find the number of isolated nodes in the graph.
+
+An isolated node is a node that has zero neighbours.
+
+WHERE TO ADD:
+
+Inside the function, after calculating deg, add:
+
+isolated = sum(1 for d in deg if d == 0)
+
+print("Number of isolated nodes:", isolated)
+
+EXPECTED OUTPUT:
+
+Number of isolated nodes: 0
+
+
+----------------------------------------------------------------------
+VARIATION 7 – CALCULATE GRAPH DENSITY
+----------------------------------------------------------------------
+
+QUESTION:
+
+Calculate the density of the undirected graph.
+
+FORMULA:
+
+Density = 2E / (V * (V - 1))
+
+WHERE TO ADD:
+
+Inside the function, after calculating e and n, add:
+
+density = (2 * e) / (n * (n - 1))
+
+print("Graph density:", round(density, 4))
+
+EXPECTED OUTPUT:
+
+Graph density: 0.218
+
+
+----------------------------------------------------------------------
+VARIATION 8 – PRINT THE COMPLETE SUMMARY AS A DICTIONARY
+----------------------------------------------------------------------
+
+QUESTION:
+
+Display all graph summary values in dictionary format.
+
+WHERE TO MODIFY:
+
+Replace the complete printing section in the MAIN PROGRAM with:
+
+print(q14_graph_summary(adj, len(nodes)))
+
+EXPECTED OUTPUT:
+
+{'V': 327, 'E': 5818, 'U': 53301, 'U-E': 47483, 'min_deg': 2, 'max_deg': 87, 'avg_deg': 35.58..., 'isolated': 0}
+
+The exact average value is approximately 35.5841.
+
+
+----------------------------------------------------------------------
+IMPORTANT CONCEPTS:
+----------------------------------------------------------------------
+
+1. VERTICES (V): Total number of nodes in the graph.
+
+2. EDGES (E): Total number of actual connections between nodes.
+
+3. POSSIBLE EDGES (U): Total possible undirected connections between distinct nodes.
+
+4. NON-EXISTENT EDGES (U-E): Possible connections that are not present in the graph.
+
+5. MINIMUM DEGREE: Smallest number of neighbours connected to any node.
+
+6. MAXIMUM DEGREE: Largest number of neighbours connected to any node.
+
+7. AVERAGE DEGREE: Sum of all node degrees divided by the number of nodes.
+
+8. ISOLATED NODE: A node having zero neighbours.
+
+9. UNDIRECTED GRAPH: An edge between u and v is treated as the same connection as an edge between v and u.
+
+10. HANDSHAKING LEMMA: Sum of all vertex degrees = 2E.
+
+----------------------------------------------------------------------
+TIME AND SPACE COMPLEXITY:
+----------------------------------------------------------------------
+
+Calculating total edges: O(V)
+
+Calculating degrees: O(V)
+
+Calculating minimum and maximum degree: O(V)
+
+Calculating average degree: O(V)
+
+Calculating isolated nodes: O(V)
+
+Overall time complexity: O(V)
+
+Space complexity: O(V)
+
+//////////////////////////// END OF QUESTION Q14 ////////////////////////////
+
+
+
+
