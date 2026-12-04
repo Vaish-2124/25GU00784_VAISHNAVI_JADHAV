@@ -1,0 +1,1738 @@
+LINK PREDICTION LAB EXAM – COMPLETE OPEN-BOOK CODE PLACEMENT GUIDE
+Based on: Link Prediction Lab Exam: Practice Questions and Code
+Dataset: contact-high-school-proj-graph.txt
+
+IMPORTANT: READ THIS FIRST
+==========================
+
+You have 51 tasks in total:
+1. Part A: Original project (1 task, with graph storage, Jaccard, Katz, ranking and output).
+2. Part B: Practice changes (Q1–Q34; the source lists them in Easy/Medium/Hard groups, not numerical order).
+3. Part C: Dataset questions (D1–D16).
+
+SAFE EXAM METHOD
+----------------
+Do not paste every question's code into one original file. Many questions define functions with different names and some require extra imports. Keep the original project files unchanged. For each question, use the placement instructions below.
+
+Your project folder should contain:
+graph.py
+jaccard.py
+katz.py
+ranking.py
+main.py
+test_cases.py
+contact-high-school-proj-graph.txt
+
+For practice questions, create a separate file named as shown in each question. Save it in the SAME folder. Run that file from the terminal opened in that folder:
+python filename.py
+
+This avoids accidentally breaking the original project. If the exam specifically says “add to main.py” or “modify the original code”, use the placement instruction for that question.
+
+COMMON PROJECT FUNCTIONS ALREADY AVAILABLE
+------------------------------------------
+The guide assumes your project has these functions:
+
+From graph.py:
+    load_graph(path=None)
+    build_graph(edge_pairs)
+    count_edges(adj)
+
+From jaccard.py:
+    jaccard_scores(nodes, adj_set)
+
+From katz.py:
+    routes_by_length(source, adj, max_len)
+    katz_scores(nodes, adj, adj_set, beta=0.1, min_len=2, max_len=6)
+    count_simple_paths(adj, s, t, length)
+
+From ranking.py:
+    rank(scored)
+    write_top_k(ranked, k, filename, label)
+
+IMPORTANT IMPORT RULES
+----------------------
+Use only imports required by the question. Common imports:
+    import math
+    import random
+    import heapq
+    import bisect
+    from collections import deque
+
+If the code uses rank(), import it from ranking:
+    from ranking import rank
+
+If the code uses load_graph() or build_graph(), import them from graph:
+    from graph import load_graph, build_graph
+
+If it uses Jaccard or Katz:
+    from jaccard import jaccard_scores
+    from katz import katz_scores, routes_by_length
+
+If it uses write_top_k():
+    from ranking import rank, write_top_k
+
+PART A – ORIGINAL PROJECT
+=========================
+
+A1. BUILD THE ORIGINAL LINK-PREDICTION PROJECT
+----------------------------------------------
+WHAT THE QUESTION ASKS:
+Read the dataset. Treat the graph as undirected, ignore the weight column, remove self-edges and duplicate edges, calculate Jaccard and Katz scores for every missing edge, rank them, print top K and save Jaccard.txt and Katz.txt.
+
+FILES:
+Keep these four modules in the same folder:
+1. graph.py – graph loading and adjacency list creation.
+2. jaccard.py – Jaccard scoring.
+3. katz.py – Katz scoring.
+4. ranking.py – sorting and writing results.
+5. main.py – runs the whole project.
+
+WHERE TO PUT CODE:
+- Graph storage functions go in graph.py.
+- jaccard_scores() goes in jaccard.py.
+- routes_by_length() and katz_scores() go in katz.py.
+- rank() and write_top_k() go in ranking.py.
+- The main execution code goes at the bottom of main.py.
+
+REQUIRED MAIN CODE:
+    from graph import load_graph
+    from jaccard import jaccard_scores
+    from katz import katz_scores
+    from ranking import rank, write_top_k
+
+    k = int(input("Enter K: "))
+    nodes, adj, adj_set = load_graph("contact-high-school-proj-graph.txt")
+
+    write_top_k(rank(jaccard_scores(nodes, adj_set)),
+                k, "Jaccard.txt", "Jaccard")
+
+    write_top_k(rank(katz_scores(nodes, adj, adj_set)),
+                k, "Katz.txt", "Katz")
+
+RUN:
+    python main.py
+
+INPUT:
+    Enter K: 10
+
+CHECK VALUES:
+    Nodes = 327
+    Edges = 5818
+    Candidate non-edges = 47483
+    Top Jaccard edge = (276, 291), score about 0.6667
+    Top Katz edge = (285, 303), score about 95.318
+
+PART B – PRACTICE CHANGES TO YOUR CODE
+======================================
+
+GENERAL RULE FOR PART B
+-----------------------
+For each question below:
+1. Create the separate practice file named in the question.
+2. Put the listed imports at the top.
+3. Put the function code after the imports.
+4. Put the “RUN SECTION” at the bottom.
+5. Run the file with the command shown.
+6. Do not paste a function inside another function.
+7. Do not replace graph.py, jaccard.py, katz.py or ranking.py unless the question specifically asks you to edit that module.
+
+EASY QUESTIONS
+==============
+
+Q1. RUN KATZ WITH BETA 0.05 AND PATH LENGTHS 2 TO 4
+---------------------------------------------------
+CREATE FILE: q1_katz_other_params.py
+
+PURPOSE:
+Run the existing Katz function with different parameters. No change to katz.py is required.
+
+COMPLETE FILE:
+    from graph import load_graph
+    from katz import katz_scores
+    from ranking import rank, write_top_k
+
+    nodes, adj, adj_set = load_graph()
+    k = int(input("Enter K: "))
+
+    scored = katz_scores(nodes, adj, adj_set,
+                         beta=0.05, min_len=2, max_len=4)
+
+    ranked = rank(scored)
+    write_top_k(ranked, k, "Katz_beta005_len2_4.txt",
+                "Katz beta=0.05 lengths 2-4")
+
+RUN:
+    python q1_katz_other_params.py
+INPUT EXAMPLE:
+    10
+OUTPUT:
+    Prints top 10 results and creates Katz_beta005_len2_4.txt.
+CHECK:
+    The source does not provide a fixed top edge for these changed parameters.
+VARIATIONS:
+    beta=0.1: change beta=0.05 to beta=0.1.
+    lengths 2 to 6: change min_len=2, max_len=4 to min_len=2, max_len=6.
+    Top 20: enter 20 instead of 10.
+
+Q2. PRINT DEGREE OF EVERY NODE AND NODE WITH HIGHEST DEGREE
+----------------------------------------------------------
+CREATE FILE: q2_degrees.py
+IMPORT:
+    from graph import load_graph
+
+FUNCTION:
+    def q2_degrees(adj):
+        deg = {x: len(adj[x]) for x in adj}
+        best = max(deg, key=lambda x: (deg[x], -x))
+        return deg, best, deg[best]
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    deg, best, highest = q2_degrees(adj)
+
+    for node in sorted(deg):
+        print("Node", node, ":", deg[node])
+
+    print("Highest degree node:", best)
+    print("Highest degree:", highest)
+
+RUN:
+    python q2_degrees.py
+INPUT: None.
+CHECK:
+    Highest degree node = 107; degree = 87.
+VARIATIONS:
+    Degree of node 1: print("Degree of node 1:", deg[1]) -> 26.
+    Degree of node 107: print("Degree of node 107:", deg[107]) -> 87.
+    Lowest degree:
+        low = min(deg, key=lambda x: (deg[x], x))
+        print(low, deg[low])
+      -> node 325, degree 2.
+    Average degree:
+        print(sum(deg.values()) / len(deg))
+      -> about 35.58.
+    Descending order:
+        for node in sorted(deg, key=lambda x: (-deg[x], x)):
+            print(node, deg[node])
+
+Q3. COMMON NEIGHBOURS AND TOP K PREDICTIONS
+-------------------------------------------
+CREATE FILE: q3_common_neighbours.py
+IMPORTS:
+    from graph import load_graph
+    from ranking import rank, write_top_k
+
+FUNCTION:
+    def q3_common_neighbours(nodes, adj_set):
+        out = []
+        for i, u in enumerate(nodes):
+            for v in nodes[i + 1:]:
+                if v not in adj_set[u]:
+                    out.append((u, v, len(adj_set[u] & adj_set[v])))
+        return out
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    k = int(input("Enter K: "))
+    scored = q3_common_neighbours(nodes, adj_set)
+    ranked = rank(scored)
+    write_top_k(ranked, k, "CommonNeighbours.txt", "Common Neighbours")
+
+RUN:
+    python q3_common_neighbours.py
+INPUT EXAMPLE: 10
+CHECK:
+    Top edge (17, 94), score 37.
+VARIATIONS:
+    Top 5 or top 20: change input K to 5 or 20.
+    Pair score for 285,303:
+        print(len(adj_set[285] & adj_set[303]))
+      -> 36.
+    Print common-neighbour list:
+        print(sorted(adj_set[285] & adj_set[303]))
+    Save different filename: change "CommonNeighbours.txt" in write_top_k().
+
+Q14. GRAPH SUMMARY
+------------------
+CREATE FILE: q14_graph_summary.py
+IMPORT:
+    from graph import load_graph
+
+FUNCTION:
+    def q14_graph_summary(adj, n_nodes=None):
+        n = n_nodes or len(adj)
+        e = sum(len(a) for a in adj.values()) // 2
+        deg = [len(a) for a in adj.values()]
+        return {
+            "V": n,
+            "E": e,
+            "U": n * (n - 1) // 2,
+            "U-E": n * (n - 1) // 2 - e,
+            "min_deg": min(deg),
+            "max_deg": max(deg),
+            "avg_deg": sum(deg) / len(deg),
+            "isolated": sum(1 for d in deg if d == 0)
+        }
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    result = q14_graph_summary(adj, len(nodes))
+    print("V:", result["V"])
+    print("E:", result["E"])
+    print("U:", result["U"])
+    print("U-E:", result["U-E"])
+    print("Minimum degree:", result["min_deg"])
+    print("Maximum degree:", result["max_deg"])
+    print("Average degree:", round(result["avg_deg"], 2))
+    print("Isolated nodes:", result["isolated"])
+
+RUN:
+    python q14_graph_summary.py
+INPUT: None.
+CHECK:
+    V 327; E 5818; U 53301; U-E 47483.
+    Minimum degree 2; maximum degree 87; average 35.58; isolated 0.
+VARIATIONS:
+    Density = 2E / (V(V-1)):
+        print(2 * result["E"] / (result["V"] * (result["V"] - 1)))
+      -> about 0.218.
+    Print dictionary: print(result).
+
+Q15. PRINT ADJACENCY LIST AND CHECK WHETHER EDGE EXISTS
+-------------------------------------------------------
+CREATE FILE: q15_neighbours_edge_check.py
+IMPORT:
+    from graph import load_graph
+
+FUNCTION:
+    def q15_neighbours_and_edge_check(adj, adj_set, a, b):
+        return adj[a], (b in adj_set[a])
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    a = int(input("Enter first node: "))
+    b = int(input("Enter second node: "))
+    neighbours, exists = q15_neighbours_and_edge_check(adj, adj_set, a, b)
+    print("Neighbours of", a, ":", neighbours)
+    print("Number of neighbours:", len(neighbours))
+    print("Does edge", (a, b), "exist?", exists)
+
+RUN:
+    python q15_neighbours_edge_check.py
+INPUT EXAMPLE:
+    1
+    2
+CHECK:
+    Node 1 has 26 neighbours; edge (1,2) is True.
+VARIATIONS:
+    Input 1 and 3 -> edge is False.
+    Degree of node a -> print(len(adj[a])).
+    Sorted neighbours -> print(sorted(adj[a])).
+    Undirected check -> print(a in adj_set[b]); for (1,2), True.
+    Invalid node handling: before calling function:
+        if a not in adj or b not in adj:
+            print("One or both nodes do not exist")
+        else:
+            neighbours, exists = q15_neighbours_and_edge_check(adj, adj_set, a, b)
+            print(neighbours, exists)
+
+Q16. JACCARD AND KATZ SCORE FOR ONE PAIR ONLY
+--------------------------------------------
+CREATE FILE: q16_pair_scores.py
+IMPORTS:
+    from graph import load_graph
+    from katz import routes_by_length
+
+FUNCTION:
+    def q16_pair_scores(adj, adj_set, a, b, beta=0.1, max_len=6):
+        if b in adj_set[a]:
+            return None
+        inter = len(adj_set[a] & adj_set[b])
+        union = len(adj_set[a]) + len(adj_set[b]) - inter
+        jc = inter / union if union else 0.0
+        levels = routes_by_length(a, adj, max_len)
+        ks = sum(beta ** l * levels[l].get(b, 0)
+                 for l in range(2, max_len + 1))
+        return jc, ks
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    a = int(input("Enter node a: "))
+    b = int(input("Enter node b: "))
+    result = q16_pair_scores(adj, adj_set, a, b)
+    if result is None:
+        print("This pair is already an edge.")
+    else:
+        print("Jaccard:", result[0])
+        print("Katz:", result[1])
+
+RUN:
+    python q16_pair_scores.py
+INPUT CHECK:
+    a=285, b=303
+CHECK:
+    Jaccard = 0.48; Katz approximately 95.318.
+VARIATIONS:
+    Change beta: pass beta=0.05 in function call.
+    Change maximum path length: pass max_len=4.
+    Existing edge (1,2): function returns None.
+
+Q17. PRINT K LEAST LIKELY EDGES
+-------------------------------
+CREATE FILE: q17_bottom_k.py
+IMPORTS:
+    from graph import load_graph
+    from jaccard import jaccard_scores
+    from ranking import rank
+
+FUNCTION:
+    def q17_bottom_k(scored, k):
+        return sorted(scored, key=lambda t: (t[2], t[0], t[1]))[:k]
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    k = int(input("Enter K: "))
+    scored = jaccard_scores(nodes, adj_set)
+    bottom = q17_bottom_k(scored, k)
+    for item in bottom:
+        print(item)
+
+RUN:
+    python q17_bottom_k.py
+INPUT: 3
+CHECK:
+    Bottom 3 Jaccard pairs: (1,4), (1,7), (1,8), each score 0.0.
+VARIATIONS:
+    Use Katz instead: import katz_scores and set scored = katz_scores(nodes, adj, adj_set).
+    Bottom 10: enter 10.
+
+Q18. PRINT ALL SCORES ABOVE A THRESHOLD AND COUNT THEM
+------------------------------------------------------
+CREATE FILE: q18_threshold.py
+IMPORTS:
+    from graph import load_graph
+    from jaccard import jaccard_scores
+    from ranking import rank
+
+FUNCTION:
+    def q18_above_threshold(scored, threshold):
+        selected = rank([t for t in scored if t[2] >= threshold])
+        return selected, len(selected)
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    threshold = float(input("Enter threshold: "))
+    scored = jaccard_scores(nodes, adj_set)
+    selected, count = q18_above_threshold(scored, threshold)
+    for item in selected:
+        print(item)
+    print("Count:", count)
+
+RUN:
+    python q18_threshold.py
+INPUT: 0.5
+CHECK:
+    Jaccard >= 0.5 gives 59 edges.
+VARIATIONS:
+    Greater than 0.6: enter 0.6.
+    Use Katz: replace jaccard_scores(...) with katz_scores(nodes, adj, adj_set).
+
+MEDIUM QUESTIONS
+================
+
+Q4. ADAMIC-ADAR SCORE
+--------------------
+CREATE FILE: q4_adamic_adar.py
+IMPORTS:
+    import math
+    from graph import load_graph
+    from ranking import rank, write_top_k
+
+FUNCTION:
+    def q4_adamic_adar(nodes, adj_set):
+        out = []
+        for i, u in enumerate(nodes):
+            for v in nodes[i + 1:]:
+                if v in adj_set[u]:
+                    continue
+                score = sum(1.0 / math.log(len(adj_set[z]))
+                            for z in adj_set[u] & adj_set[v])
+                out.append((u, v, score))
+        return out
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    k = int(input("Enter K: "))
+    ranked = rank(q4_adamic_adar(nodes, adj_set))
+    write_top_k(ranked, k, "AdamicAdar.txt", "Adamic-Adar")
+
+RUN:
+    python q4_adamic_adar.py
+INPUT: 10
+CHECK:
+    Top edge (17,94), score about 9.9407.
+VARIATIONS:
+    Top 5/top 20: change K.
+    Print only best: print(ranked[0]).
+
+Q5. RESOURCE ALLOCATION SCORE
+-----------------------------
+CREATE FILE: q5_resource_allocation.py
+IMPORTS:
+    from graph import load_graph
+    from ranking import rank, write_top_k
+
+FUNCTION:
+    def q5_resource_allocation(nodes, adj_set):
+        out = []
+        for i, u in enumerate(nodes):
+            for v in nodes[i + 1:]:
+                if v in adj_set[u]:
+                    continue
+                score = sum(1.0 / len(adj_set[z])
+                            for z in adj_set[u] & adj_set[v])
+                out.append((u, v, score))
+        return out
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    k = int(input("Enter K: "))
+    ranked = rank(q5_resource_allocation(nodes, adj_set))
+    write_top_k(ranked, k, "ResourceAllocation.txt", "Resource Allocation")
+
+RUN:
+    python q5_resource_allocation.py
+INPUT: 10
+CHECK:
+    Top edge (20,112), score about 0.9119.
+VARIATIONS:
+    Top K: change input.
+    Print best: print(ranked[0]).
+
+Q6. PREFERENTIAL ATTACHMENT SCORE
+---------------------------------
+CREATE FILE: q6_preferential_attachment.py
+IMPORTS:
+    from graph import load_graph
+    from ranking import rank, write_top_k
+
+FUNCTION:
+    def q6_preferential_attachment(nodes, adj_set):
+        out = []
+        for i, u in enumerate(nodes):
+            for v in nodes[i + 1:]:
+                if v not in adj_set[u]:
+                    score = len(adj_set[u]) * len(adj_set[v])
+                    out.append((u, v, score))
+        return out
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    k = int(input("Enter K: "))
+    ranked = rank(q6_preferential_attachment(nodes, adj_set))
+    write_top_k(ranked, k, "PreferentialAttachment.txt",
+                "Preferential Attachment")
+
+RUN:
+    python q6_preferential_attachment.py
+INPUT: 10
+CHECK:
+    Top edge (60,107), score 7308.
+VARIATIONS:
+    Print degree product for pair (60,107):
+        print(len(adj_set[60]) * len(adj_set[107]))
+      -> 7308.
+
+Q7. TOP K PREDICTED LINKS INVOLVING ONE GIVEN NODE
+--------------------------------------------------
+CREATE FILE: q7_top_k_for_node.py
+IMPORTS:
+    from graph import load_graph
+    from jaccard import jaccard_scores
+    from ranking import rank
+
+FUNCTION:
+    def q7_top_k_for_node(scored, x, k):
+        return rank([t for t in scored if t[0] == x or t[1] == x])[:k]
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    x = int(input("Enter node: "))
+    k = int(input("Enter K: "))
+    scored = jaccard_scores(nodes, adj_set)
+    result = q7_top_k_for_node(scored, x, k)
+    for item in result:
+        print(item)
+
+RUN:
+    python q7_top_k_for_node.py
+INPUT CHECK:
+    node=1, K=10
+CHECK:
+    First edge for node 1: (1,153), Jaccard about 0.6061.
+VARIATIONS:
+    Use Katz scorer instead of Jaccard.
+    Change node x and K through input.
+
+Q8. OVERLAP BETWEEN TOP K JACCARD AND TOP K KATZ
+------------------------------------------------
+CREATE FILE: q8_overlap.py
+IMPORTS:
+    from graph import load_graph
+    from jaccard import jaccard_scores
+    from katz import katz_scores
+    from ranking import rank
+
+FUNCTION:
+    def q8_overlap(jaccard_scored, katz_scored, k):
+        a = {(u, v) for u, v, _ in rank(jaccard_scored)[:k]}
+        b = {(u, v) for u, v, _ in rank(katz_scored)[:k]}
+        return sorted(a & b)
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    k = int(input("Enter K: "))
+    jc = jaccard_scores(nodes, adj_set)
+    ks = katz_scores(nodes, adj, adj_set)
+    common = q8_overlap(jc, ks, k)
+    print("Common edges:", common)
+    print("Number of common edges:", len(common))
+
+RUN:
+    python q8_overlap.py
+INPUT CHECK: 65
+CHECK:
+    Number of common edges = 2.
+VARIATIONS:
+    Change K to 10, 20, 50, etc.
+    The common edge list is printed as well as its count.
+
+Q9. WEIGHTED JACCARD
+--------------------
+CREATE FILE: q9_weighted_jaccard.py
+IMPORTS:
+    from graph import load_graph
+    from ranking import rank, write_top_k
+
+FUNCTIONS:
+    def load_weighted(path):
+        adj_w = {}
+        with open(path) as f:
+            for line in f:
+                p = line.split()
+                if len(p) < 3 or p[0] == p[1]:
+                    continue
+                a, b, w = int(p[0]), int(p[1]), float(p[2])
+                adj_w.setdefault(a, {})[b] = w
+                adj_w.setdefault(b, {})[a] = w
+        return sorted(adj_w), adj_w
+
+    def q9_weighted_jaccard(nodes, adj_w):
+        out = []
+        for i, u in enumerate(nodes):
+            wu = adj_w[u]
+            for v in nodes[i + 1:]:
+                if v in wu:
+                    continue
+                wv = adj_w[v]
+                num = den = 0.0
+                for z in set(wu) | set(wv):
+                    a, b = wu.get(z, 0.0), wv.get(z, 0.0)
+                    num += min(a, b)
+                    den += max(a, b)
+                out.append((u, v, num / den if den else 0.0))
+        return out
+
+RUN SECTION:
+    path = "contact-high-school-proj-graph.txt"
+    nodes, adj_w = load_weighted(path)
+    k = int(input("Enter K: "))
+    ranked = rank(q9_weighted_jaccard(nodes, adj_w))
+    write_top_k(ranked, k, "WeightedJaccard.txt", "Weighted Jaccard")
+
+RUN:
+    python q9_weighted_jaccard.py
+INPUT: 10
+CHECK:
+    Top edge (273,313), score about 0.3571.
+IMPORTANT:
+    This question uses the third column weight. Do NOT use load_graph() because it ignores weights.
+
+Q19. PRINT THE LIST OF COMMON NEIGHBOURS OF A PAIR
+--------------------------------------------------
+CREATE FILE: q19_common_neighbour_list.py
+IMPORT:
+    from graph import load_graph
+
+FUNCTION:
+    def q19_common_neighbour_list(adj_set, a, b):
+        return sorted(adj_set[a] & adj_set[b])
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    a = int(input("Enter node a: "))
+    b = int(input("Enter node b: "))
+    common = q19_common_neighbour_list(adj_set, a, b)
+    print("Common neighbours:", common)
+    print("Count:", len(common))
+
+RUN:
+    python q19_common_neighbour_list.py
+INPUT: 285 then 303
+CHECK:
+    Count = 36.
+VARIATIONS:
+    Pair 1,153 -> count 20.
+    Change the two input node IDs.
+
+Q20. KATZ TERM-BY-TERM BREAKDOWN
+--------------------------------
+CREATE FILE: q20_katz_breakdown.py
+IMPORT:
+    from graph import load_graph
+    from katz import routes_by_length
+
+FUNCTION:
+    def q20_katz_breakdown(adj, a, b, beta=0.1, max_len=6):
+        levels = routes_by_length(a, adj, max_len)
+        return [
+            (l, levels[l].get(b, 0),
+             beta ** l * levels[l].get(b, 0))
+            for l in range(2, max_len + 1)
+        ]
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    a = int(input("Enter node a: "))
+    b = int(input("Enter node b: "))
+    beta = float(input("Enter beta: "))
+    max_len = int(input("Enter maximum length: "))
+    rows = q20_katz_breakdown(adj, a, b, beta, max_len)
+    total = 0
+    for length, routes, term in rows:
+        print(length, routes, term)
+        total += term
+    print("Katz score:", total)
+
+RUN:
+    python q20_katz_breakdown.py
+INPUT CHECK:
+    285, 303, 0.1, 6
+CHECK ROUTE COUNTS for lengths 2..6:
+    36, 1272, 48868, 1841679, 70382645.
+NOTE:
+    This question's source gives the route counts; the code calculates the weighted term and total.
+
+Q21. SALTON, SORENSEN, HUB PROMOTED, HUB DEPRESSED AND LHN
+---------------------------------------------------------
+CREATE FILE: q21_similarity.py
+IMPORTS:
+    import math
+    from graph import load_graph
+    from ranking import rank, write_top_k
+
+FUNCTION:
+    def q21_similarity(nodes, adj_set, kind):
+        f = {
+            "salton": lambda i, du, dv: i / math.sqrt(du * dv),
+            "sorensen": lambda i, du, dv: 2 * i / (du + dv),
+            "hub_promoted": lambda i, du, dv: i / min(du, dv),
+            "hub_depressed": lambda i, du, dv: i / max(du, dv),
+            "lhn": lambda i, du, dv: i / (du * dv)
+        }[kind]
+        out = []
+        for idx_u, u in enumerate(nodes):
+            for v in nodes[idx_u + 1:]:
+                if v in adj_set[u]:
+                    continue
+                du, dv = len(adj_set[u]), len(adj_set[v])
+                common = len(adj_set[u] & adj_set[v])
+                score = f(common, du, dv) if du and dv else 0.0
+                out.append((u, v, score))
+        return out
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    kind = input("Enter score kind: ").strip().lower()
+    k = int(input("Enter K: "))
+    scored = q21_similarity(nodes, adj_set, kind)
+    ranked = rank(scored)
+    write_top_k(ranked, k, kind + ".txt", kind)
+
+RUN:
+    python q21_similarity.py
+INPUT EXAMPLE:
+    salton
+    10
+ALLOWED KIND VALUES:
+    salton
+    sorensen
+    hub_promoted
+    hub_depressed
+    lhn
+CHECK:
+    Salton top edge (276,291), score about 0.803.
+VARIATIONS:
+    Change the input kind to any one of the five exact names above.
+
+Q22. ADD AND REMOVE AN EDGE, KEEPING ADJACENCY LIST SORTED
+---------------------------------------------------------
+CREATE FILE: q22_add_remove_edge.py
+IMPORT:
+    import bisect
+    from graph import load_graph
+
+FUNCTIONS:
+    def q22_add_edge(adj, adj_set, a, b):
+        if a == b or b in adj_set.get(a, ()):
+            return False
+        for x, y in ((a, b), (b, a)):
+            bisect.insort(adj.setdefault(x, []), y)
+            adj_set.setdefault(x, set()).add(y)
+        return True
+
+    def q22_remove_edge(adj, adj_set, a, b):
+        if b not in adj_set.get(a, ()):
+            return False
+        for x, y in ((a, b), (b, a)):
+            adj[x].remove(y)
+            adj_set[x].discard(y)
+        return True
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    a, b = 1, 3
+    print("Add edge:", q22_add_edge(adj, adj_set, a, b))
+    print("Add same edge again:", q22_add_edge(adj, adj_set, a, b))
+    print("Remove edge:", q22_remove_edge(adj, adj_set, a, b))
+    print("Edge exists after removal:", b in adj_set[a])
+
+RUN:
+    python q22_add_remove_edge.py
+CHECK:
+    Adding (1,3) -> True.
+    Adding again -> False.
+    Removing -> True.
+    After removal, edge check -> False.
+IMPORTANT:
+    This modifies only the graph in memory for this run. It does not rewrite the dataset file.
+
+Q23. BEST PREDICTED PARTNER FOR EVERY NODE
+------------------------------------------
+CREATE FILE: q23_best_partner.py
+IMPORTS:
+    from graph import load_graph
+    from jaccard import jaccard_scores
+    from ranking import rank
+
+FUNCTION:
+    def q23_best_partner(scored):
+        best = {}
+        for u, v, s in rank(scored):
+            best.setdefault(u, (v, s))
+            best.setdefault(v, (u, s))
+        return best
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    scored = jaccard_scores(nodes, adj_set)
+    best = q23_best_partner(scored)
+    for node in sorted(best):
+        print(node, "->", best[node])
+
+RUN:
+    python q23_best_partner.py
+INPUT: None.
+CHECK:
+    Node 1 -> partner 153, score about 0.6061.
+VARIATIONS:
+    Use Katz by changing the scorer import and scored assignment.
+
+Q24. DEGREE DISTRIBUTION
+------------------------
+CREATE FILE: q24_degree_distribution.py
+IMPORT:
+    from graph import load_graph
+
+FUNCTION:
+    def q24_degree_distribution(adj):
+        dist = {}
+        for x in adj:
+            d = len(adj[x])
+            dist[d] = dist.get(d, 0) + 1
+        return dict(sorted(dist.items()))
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    dist = q24_degree_distribution(adj)
+    for degree, count in dist.items():
+        print(degree, ":", count)
+
+RUN:
+    python q24_degree_distribution.py
+INPUT: None.
+CHECK:
+    Starts with (2,1), (4,1), (5,1), (6,1), (8,2).
+VARIATIONS:
+    Print only degrees >= 50:
+        for degree, count in dist.items():
+            if degree >= 50:
+                print(degree, count)
+
+Q25. COMBINE JACCARD AND KATZ RANKINGS BY RANK VOTING
+-----------------------------------------------------
+CREATE FILE: q25_rank_voting.py
+IMPORTS:
+    from graph import load_graph
+    from jaccard import jaccard_scores
+    from katz import katz_scores
+    from ranking import rank
+
+FUNCTION:
+    def q25_combine(jc_scored, ks_scored):
+        rj = {(u, v): i for i, (u, v, _) in enumerate(rank(jc_scored))}
+        rk = {(u, v): i for i, (u, v, _) in enumerate(rank(ks_scored))}
+        n = len(jc_scored)
+        return [
+            (u, v, (n - rj[(u, v)]) + (n - rk[(u, v)]))
+            for u, v, _ in jc_scored
+        ]
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    jc = jaccard_scores(nodes, adj_set)
+    ks = katz_scores(nodes, adj, adj_set)
+    combined = rank(q25_combine(jc, ks))
+    for item in combined[:10]:
+        print(item)
+
+RUN:
+    python q25_rank_voting.py
+INPUT: None.
+CHECK:
+    Top edge (285,303).
+VARIATIONS:
+    Print top 5 or top 20 by changing combined[:10].
+
+Q26. TIES AT POSITION K
+-----------------------
+CREATE FILE: q26_ties_at_k.py
+IMPORTS:
+    from graph import load_graph
+    from jaccard import jaccard_scores
+    from ranking import rank
+
+FUNCTION:
+    def q26_ties_at_k(scored, k):
+        ranked = rank(scored)
+        kth = ranked[k - 1][2]
+        tied = sum(1 for t in ranked if t[2] == kth)
+        distinct = len({t[2] for t in ranked})
+        return kth, tied, distinct
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    k = int(input("Enter K: "))
+    scored = jaccard_scores(nodes, adj_set)
+    kth, tied, distinct = q26_ties_at_k(scored, k)
+    print("K-th score:", kth)
+    print("Edges sharing K-th score:", tied)
+    print("Distinct scores:", distinct)
+
+RUN:
+    python q26_ties_at_k.py
+INPUT CHECK: 65
+CHECK:
+    K-th Jaccard score about 0.4906; 2 edges share it; 1311 distinct scores.
+VARIATIONS:
+    Change K to another valid rank position.
+
+Q27. COUNT TRIANGLES AND LOCAL CLUSTERING COEFFICIENTS
+------------------------------------------------------
+CREATE FILE: q27_clustering.py
+IMPORT:
+    from graph import load_graph
+
+FUNCTION:
+    def q27_clustering(nodes, adj, adj_set):
+        C, total = {}, 0
+        for x in nodes:
+            d = len(adj[x])
+            t = sum(len(adj_set[x] & adj_set[y]) for y in adj[x]) // 2
+            total += t
+            C[x] = 2 * t / (d * (d - 1)) if d > 1 else 0.0
+        return C, total // 3
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    C, triangles = q27_clustering(nodes, adj, adj_set)
+    print("Triangles:", triangles)
+    print("Average clustering:", sum(C.values()) / len(C))
+    x = int(input("Enter node to check clustering: "))
+    print("Clustering coefficient:", C[x])
+
+RUN:
+    python q27_clustering.py
+INPUT EXAMPLE: 107
+CHECK:
+    Total triangles = 34220.
+    Average clustering about 0.5035.
+VARIATIONS:
+    Print coefficient for any node x using C[x].
+
+Q34. VALIDATE A RANKED OUTPUT FILE
+----------------------------------
+CREATE FILE: q34_validate_output.py
+IMPORT:
+    from graph import load_graph
+
+FUNCTION:
+    def q34_validate_output(filename, adj_set):
+        with open(filename) as f:
+            rows = [ln.split() for ln in f
+                    if not ln.startswith("#") and ln.strip()]
+        scores = [float(r[3]) for r in rows]
+        pairs = [(int(r[1]), int(r[2])) for r in rows]
+        return {
+            "non_increasing": all(
+                scores[i] >= scores[i + 1] - 1e-9
+                for i in range(len(scores) - 1)
+            ),
+            "no_duplicates": len(set(pairs)) == len(pairs),
+            "no_existing_edge": all(v not in adj_set[u] for u, v in pairs)
+        }
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    filename = input("Enter output filename: ").strip()
+    print(q34_validate_output(filename, adj_set))
+
+RUN:
+    python q34_validate_output.py
+INPUT EXAMPLE:
+    Jaccard.txt
+CHECK:
+    The source says Jaccard.txt passes all three checks:
+    non_increasing=True, no_duplicates=True, no_existing_edge=True.
+VARIATIONS:
+    Validate Katz.txt by entering Katz.txt.
+IMPORTANT:
+    The file must use the ranking output format: rank, node1, node2, score, with comment lines beginning #.
+
+HARD QUESTIONS
+==============
+
+Q10. LIST ALL SIMPLE PATHS OF EXACT LENGTH USING DFS
+----------------------------------------------------
+CREATE FILE: q10_simple_paths.py
+IMPORT:
+    from graph import load_graph
+
+FUNCTION:
+    def q10_simple_paths(adj, s, t, length):
+        paths = []
+        def dfs(x, path):
+            if len(path) - 1 == length:
+                if x == t:
+                    paths.append(list(path))
+                return
+            for y in adj[x]:
+                if y not in path:
+                    path.append(y)
+                    dfs(y, path)
+                    path.pop()
+        dfs(s, [s])
+        return paths
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    s = int(input("Enter start node: "))
+    t = int(input("Enter target node: "))
+    length = int(input("Enter path length: "))
+    paths = q10_simple_paths(adj, s, t, length)
+    for path in paths:
+        print(path)
+    print("Number of paths:", len(paths))
+
+RUN:
+    python q10_simple_paths.py
+INPUT CHECK:
+    285, 303, 3
+CHECK:
+    1272 simple paths.
+VARIATIONS:
+    Change the required length to 2, 4, etc.
+IMPORTANT:
+    Simple path means a path cannot visit the same node more than once.
+
+Q11. SHORTEST-DISTANCE SCORE USING BFS
+--------------------------------------
+CREATE FILE: q11_distance_score.py
+IMPORTS:
+    from collections import deque
+    from graph import load_graph
+    from ranking import rank, write_top_k
+
+FUNCTIONS:
+    def bfs_distances(source, adj):
+        dist = {source: 0}
+        queue = deque([source])
+        while queue:
+            x = queue.popleft()
+            for y in adj[x]:
+                if y not in dist:
+                    dist[y] = dist[x] + 1
+                    queue.append(y)
+        return dist
+
+    def q11_distance_score(nodes, adj, adj_set):
+        out = []
+        for i, u in enumerate(nodes):
+            dist = bfs_distances(u, adj)
+            for v in nodes[i + 1:]:
+                if v not in adj_set[u]:
+                    out.append((u, v, 1.0 / dist[v] if v in dist else 0.0))
+        return out
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    k = int(input("Enter K: "))
+    ranked = rank(q11_distance_score(nodes, adj, adj_set))
+    write_top_k(ranked, k, "BFS_Distance.txt", "BFS distance score")
+
+RUN:
+    python q11_distance_score.py
+INPUT: 10
+CHECK:
+    Distance-2 pairs score 0.5; many ties are expected.
+VARIATIONS:
+    The score is 1/distance. Smaller distance produces a higher score.
+
+Q12. KATZ USING MATRIX POWERS
+-----------------------------
+CREATE FILE: q12_katz_matrix.py
+IMPORT:
+    from graph import load_graph
+    from katz import katz_scores
+
+FUNCTION:
+    def q12_katz_matrix(nodes, adj, beta=0.1, min_len=2, max_len=6):
+        n = len(nodes)
+        idx = {x: i for i, x in enumerate(nodes)}
+        nbr = [[idx[y] for y in adj[x]] for x in nodes]
+
+        def times_A(M):
+            R = []
+            for i in range(n):
+                row = [0] * n
+                for j in nbr[i]:
+                    Mj = M[j]
+                    for c in range(n):
+                        row[c] += Mj[c]
+                R.append(row)
+            return R
+
+        A = [[0] * n for _ in range(n)]
+        for i in range(n):
+            for j in nbr[i]:
+                A[i][j] = 1
+
+        P, S = A, [[0.0] * n for _ in range(n)]
+        for l in range(2, max_len + 1):
+            P = times_A(P)
+            if l >= min_len:
+                w = beta ** l
+                for i in range(n):
+                    Si, Pi = S[i], P[i]
+                    for c in range(n):
+                        Si[c] += w * Pi[c]
+        return idx, S
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    idx, matrix_scores = q12_katz_matrix(nodes, adj)
+    bfs_scores = katz_scores(nodes, adj, adj_set)
+    differences = []
+    for u, v, score in bfs_scores:
+        differences.append(abs(score - matrix_scores[idx[u]][idx[v]]))
+    print("Maximum difference:", max(differences))
+
+RUN:
+    python q12_katz_matrix.py
+INPUT: None.
+CHECK:
+    Maximum difference from BFS Katz version = 0.0.
+IMPORTANT:
+    This matrix implementation is computationally expensive. It is included because the source question specifically asks for matrix powers.
+
+Q13. HIDE 10% OF EDGES AND TEST JACCARD PRECISION AT K
+------------------------------------------------------
+CREATE FILE: q13_precision_at_k.py
+IMPORTS:
+    import random
+    from graph import load_graph, build_graph
+    from jaccard import jaccard_scores
+    from ranking import rank
+
+FUNCTION:
+    def q13_precision_at_k(path, k, seed=1):
+        nodes, adj, _ = load_graph(path)
+        edges = [(x, y) for x in nodes for y in adj[x] if x < y]
+        random.Random(seed).shuffle(edges)
+        cut = len(edges) // 10
+        hidden, kept = set(edges[:cut]), edges[cut:]
+        n2, a2, s2 = build_graph(kept)
+        top = rank(jaccard_scores(n2, s2))[:k]
+        hits = sum(1 for u, v, _ in top if (u, v) in hidden)
+        return hits, k, hits / k
+
+RUN SECTION:
+    k = int(input("Enter K: "))
+    hits, total, precision = q13_precision_at_k(
+        "contact-high-school-proj-graph.txt", k)
+    print("Hits:", hits)
+    print("K:", total)
+    print("Precision:", precision)
+
+RUN:
+    python q13_precision_at_k.py
+INPUT CHECK: 50
+CHECK:
+    36 hits out of 50; precision 0.72.
+VARIATIONS:
+    Change K.
+    Change seed by passing seed=2, for example; results may change.
+
+Q28. CONNECTED COMPONENTS USING BFS
+-----------------------------------
+CREATE FILE: q28_components.py
+IMPORTS:
+    from collections import deque
+    from graph import load_graph
+
+FUNCTIONS:
+    def bfs_distances(source, adj):
+        dist = {source: 0}
+        queue = deque([source])
+        while queue:
+            x = queue.popleft()
+            for y in adj[x]:
+                if y not in dist:
+                    dist[y] = dist[x] + 1
+                    queue.append(y)
+        return dist
+
+    def q28_components(nodes, adj):
+        seen, sizes = set(), []
+        for s in nodes:
+            if s not in seen:
+                comp = bfs_distances(s, adj)
+                seen |= set(comp)
+                sizes.append(len(comp))
+        return len(sizes), sorted(sizes, reverse=True)
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    count, sizes = q28_components(nodes, adj)
+    print("Number of components:", count)
+    print("Component sizes:", sizes)
+
+RUN:
+    python q28_components.py
+INPUT: None.
+CHECK:
+    One connected component containing 327 nodes.
+
+Q29. GRAPH DIAMETER AND AVERAGE SHORTEST-PATH LENGTH
+----------------------------------------------------
+CREATE FILE: q29_diameter_average.py
+IMPORTS:
+    from collections import deque
+    from graph import load_graph
+
+BFS FUNCTION:
+    def bfs_distances(source, adj):
+        dist = {source: 0}
+        queue = deque([source])
+        while queue:
+            x = queue.popleft()
+            for y in adj[x]:
+                if y not in dist:
+                    dist[y] = dist[x] + 1
+                    queue.append(y)
+        return dist
+
+QUESTION FUNCTION:
+    def q29_diameter_and_average(nodes, adj):
+        diameter = total = pairs = 0
+        for s in nodes:
+            for t, d in bfs_distances(s, adj).items():
+                if t != s:
+                    diameter = max(diameter, d)
+                    total += d
+                    pairs += 1
+        return diameter, total / pairs
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    diameter, average = q29_diameter_and_average(nodes, adj)
+    print("Diameter:", diameter)
+    print("Average shortest-path length:", average)
+
+RUN:
+    python q29_diameter_average.py
+INPUT: None.
+CHECK:
+    Diameter = 4; average shortest-path length about 2.1594.
+
+Q30. COMPARE SIMPLE-PATH KATZ WITH WALK KATZ FOR ONE PAIR
+--------------------------------------------------------
+CREATE FILE: q30_katz_simple_vs_walk.py
+IMPORTS:
+    from graph import load_graph
+    from katz import routes_by_length
+
+FUNCTIONS:
+    def count_simple_paths(adj, s, t, length):
+        def dfs(x, remaining, visited):
+            if remaining == 0:
+                return 1 if x == t else 0
+            total = 0
+            for y in adj[x]:
+                if y not in visited:
+                    visited.add(y)
+                    total += dfs(y, remaining - 1, visited)
+                    visited.remove(y)
+            return total
+        return dfs(s, length, {s})
+
+    def q30_katz_simple_pair(adj, a, b, beta=0.1, lmax=4):
+        simple = sum(
+            beta ** l * count_simple_paths(adj, a, b, l)
+            for l in range(2, lmax + 1)
+        )
+        levels = routes_by_length(a, adj, lmax)
+        walks = sum(
+            beta ** l * levels[l].get(b, 0)
+            for l in range(2, lmax + 1)
+        )
+        return simple, walks
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    a = int(input("Enter node a: "))
+    b = int(input("Enter node b: "))
+    simple, walks = q30_katz_simple_pair(adj, a, b)
+    print("Simple-path Katz:", simple)
+    print("Walk Katz:", walks)
+
+RUN:
+    python q30_katz_simple_vs_walk.py
+INPUT CHECK:
+    285, 303
+CHECK:
+    Lengths 2..4: simple-path Katz 5.9608; walk Katz 6.5188.
+
+Q31. TOP K USING A HEAP WITHOUT SORTING EVERY PAIR
+--------------------------------------------------
+CREATE FILE: q31_top_k_heap.py
+IMPORTS:
+    import heapq
+    from graph import load_graph
+    from jaccard import jaccard_scores
+    from ranking import rank
+
+FUNCTION:
+    def q31_top_k_heap(scored, k):
+        return heapq.nsmallest(
+            k, scored, key=lambda t: (-t[2], t[0], t[1])
+        )
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    k = int(input("Enter K: "))
+    scored = jaccard_scores(nodes, adj_set)
+    heap_result = q31_top_k_heap(scored, k)
+    sorted_result = rank(scored)[:k]
+    print("Heap result:")
+    for item in heap_result:
+        print(item)
+    print("Matches sorted result:", heap_result == sorted_result)
+
+RUN:
+    python q31_top_k_heap.py
+INPUT: 10
+CHECK:
+    Matches rank(scored)[:K] -> True.
+VARIATIONS:
+    Use Katz scorer instead of Jaccard.
+
+Q32. EVALUATE ANY SCORER USING A HIDDEN EDGE TEST SET
+----------------------------------------------------
+CREATE FILE: q32_precision.py
+IMPORTS:
+    import random
+    from graph import load_graph, build_graph
+    from jaccard import jaccard_scores
+    from katz import katz_scores
+    from ranking import rank
+
+FUNCTIONS:
+    def q32_split(path, frac=0.1, seed=1):
+        nodes, adj, _ = load_graph(path)
+        edges = [(x, y) for x in nodes for y in adj[x] if x < y]
+        random.Random(seed).shuffle(edges)
+        cut = int(len(edges) * frac)
+        hidden = set(edges[:cut])
+        n2, a2, s2 = build_graph(edges[cut:])
+        return n2, a2, s2, hidden
+
+    def q32_precision(path, k, scorer="jaccard", seed=1):
+        n2, a2, s2, hidden = q32_split(path, seed=seed)
+        if scorer == "jaccard":
+            scored = jaccard_scores(n2, s2)
+        else:
+            scored = katz_scores(n2, a2, s2)
+        top = rank(scored)[:k]
+        hits = sum(1 for u, v, _ in top if (u, v) in hidden)
+        return hits, k, hits / k
+
+RUN SECTION:
+    k = int(input("Enter K: "))
+    scorer = input("Enter scorer (jaccard/katz): ").strip().lower()
+    hits, total, precision = q32_precision(
+        "contact-high-school-proj-graph.txt", k, scorer)
+    print("Hits:", hits)
+    print("K:", total)
+    print("Precision:", precision)
+
+RUN:
+    python q32_precision.py
+INPUT CHECK:
+    First input 50; second input jaccard.
+CHECK:
+    Jaccard: 36 hits; Katz: 25 hits; K=50.
+VARIATIONS:
+    Enter katz instead of jaccard.
+    Change K.
+
+Q33. COMPUTE AUC
+----------------
+CREATE FILE: q33_auc.py
+IMPORTS:
+    import random
+    from graph import load_graph, build_graph
+    from jaccard import jaccard_scores
+    from katz import katz_scores
+    from ranking import rank
+
+FUNCTION:
+    def q33_auc(scored, hidden, samples=2000, seed=1):
+        sc = {(u, v): s for u, v, s in scored}
+        pos = sorted(e for e in hidden if e in sc)
+        neg = sorted(e for e in sc if e not in hidden)
+        rng, wins = random.Random(seed), 0.0
+        for _ in range(samples):
+            p, n = rng.choice(pos), rng.choice(neg)
+            wins += 1 if sc[p] > sc[n] else 0.5 if sc[p] == sc[n] else 0
+        return wins / samples
+
+RUN SECTION:
+    nodes, adj, adj_set = load_graph()
+    edges = [(x, y) for x in nodes for y in adj[x] if x < y]
+    random.Random(1).shuffle(edges)
+    cut = len(edges) // 10
+    hidden = set(edges[:cut])
+    n2, a2, s2 = build_graph(edges[cut:])
+
+    jc = jaccard_scores(n2, s2)
+    ks = katz_scores(n2, a2, s2)
+
+    print("Jaccard AUC:", q33_auc(jc, hidden))
+    print("Katz AUC:", q33_auc(ks, hidden))
+
+RUN:
+    python q33_auc.py
+INPUT: None.
+CHECK:
+    Jaccard AUC about 0.932; Katz AUC about 0.859.
+NOTE:
+    AUC compares random hidden true edges against random non-edges. A tie counts as half a win.
+
+PART C – QUESTIONS ABOUT THE DATASET
+====================================
+
+COMMON SETUP FOR D1–D16
+-----------------------
+For all D questions, create one file named:
+dataset_questions.py
+
+Put the following at the TOP of that file. This setup loads the graph, computes Jaccard/Katz scores and defines BFS. Do this once, not again for every D question.
+
+    import math
+    from collections import deque
+    from graph import load_graph
+    from jaccard import jaccard_scores
+    from katz import katz_scores
+    from ranking import rank
+
+    path = "contact-high-school-proj-graph.txt"
+    nodes, adj, adj_set = load_graph(path)
+    jc = jaccard_scores(nodes, adj_set)
+    ks = katz_scores(nodes, adj, adj_set)
+    jc_top = rank(jc)
+    ks_top = rank(ks)
+    deg = {x: len(adj[x]) for x in nodes}
+    avg = lambda lst: sum(lst) / len(lst)
+
+    def bfs(source, skip=None):
+        dist, queue = {source: 0}, [source]
+        for x in queue:
+            for y in adj[x]:
+                if y != skip and y not in dist:
+                    dist[y] = dist[x] + 1
+                    queue.append(y)
+        return dist
+
+HOW TO RUN ONE D QUESTION:
+Add ONLY the required D question's code at the BOTTOM of dataset_questions.py. Save and run:
+    python dataset_questions.py
+
+If you want to keep multiple D questions in the same file, add each new question's code below the previous one. Do not repeat the common setup.
+
+D1. DEGREE OF NODE 1 AND NODE 107
+---------------------------------
+ADD AT BOTTOM:
+    print(deg[1], deg[107])
+CHECK OUTPUT:
+    26 87
+
+D2. COUNT NODES WITH DEGREE >= 50 AND DEGREE <= 10
+--------------------------------------------------
+ADD AT BOTTOM:
+    print(
+        sum(1 for d in deg.values() if d >= 50),
+        sum(1 for d in deg.values() if d <= 10)
+    )
+CHECK OUTPUT:
+    44 10
+
+D3. CHECK WHETHER (1,2) AND (1,3) ARE EDGES
+-------------------------------------------
+ADD AT BOTTOM:
+    print(2 in adj_set[1], 3 in adj_set[1])
+CHECK OUTPUT:
+    True False
+
+D4. COMMON NEIGHBOUR COUNTS FOR TWO PAIRS
+-----------------------------------------
+ADD AT BOTTOM:
+    print(
+        len(adj_set[285] & adj_set[303]),
+        len(adj_set[1] & adj_set[153])
+    )
+CHECK OUTPUT:
+    36 20
+
+D5. NODE WITH LOWEST DEGREE AND ITS NEIGHBOURS
+----------------------------------------------
+ADD AT BOTTOM:
+    low = min(nodes, key=lambda x: (deg[x], x))
+    print(low, adj[low])
+CHECK OUTPUT:
+    325 [124, 232]
+
+D6. COUNT JACCARD SCORES EQUAL TO ZERO AND GREATER THAN ZERO
+------------------------------------------------------------
+ADD AT BOTTOM:
+    print(
+        sum(1 for _, _, s in jc if s == 0),
+        sum(1 for _, _, s in jc if s > 0)
+    )
+CHECK OUTPUT:
+    14222 33261
+
+D7. HOW MANY TOP 65 JACCARD EDGES INVOLVE NODE 291 AND NODE 269?
+-----------------------------------------------------------------
+ADD AT BOTTOM:
+    top65 = jc_top[:65]
+    print(
+        sum(1 for u, v, _ in top65 if 291 in (u, v)),
+        sum(1 for u, v, _ in top65 if 269 in (u, v))
+    )
+CHECK OUTPUT:
+    4 3
+
+D8. COUNT NON-EDGES AT SHORTEST DISTANCES 2, 3 AND 4
+----------------------------------------------------
+ADD AT BOTTOM:
+    cnt = {}
+    for u, v, _ in jc:
+        d = bfs(u).get(v)
+        cnt[d] = cnt.get(d, 0) + 1
+    print(sorted(cnt.items()))
+CHECK OUTPUT:
+    [(2, 33261), (3, 14128), (4, 94)]
+
+D9. CLUSTERING COEFFICIENT OF NODE 107; HIGHEST AND LOWEST NODES
+----------------------------------------------------------------
+ADD AT BOTTOM:
+    def clustering(x):
+        d = deg[x]
+        t = sum(len(adj_set[x] & adj_set[y]) for y in adj[x]) // 2
+        return 2 * t / (d * (d - 1)) if d > 1 else 0.0
+
+    C = {x: clustering(x) for x in nodes}
+    print(C[107], max(C, key=C.get), min(C, key=C.get))
+CHECK OUTPUT:
+    Node 107 coefficient about 0.2555.
+    Highest clustering node 325; lowest clustering node 159.
+    Highest coefficient 1.0; lowest coefficient about 0.211.
+NOTE:
+    Floating-point display may show more decimal places.
+
+D10. COUNT NON-EDGES WITH KATZ > 50 AND KATZ > 80
+-------------------------------------------------
+ADD AT BOTTOM:
+    print(
+        sum(1 for _, _, s in ks if s > 50),
+        sum(1 for _, _, s in ks if s > 80)
+    )
+CHECK OUTPUT:
+    469 12
+
+D11. REMOVE NODE 107 CONCEPTUALLY; COUNT EDGES LEFT AND CHECK CONNECTIVITY
+---------------------------------------------------------------------------
+ADD AT BOTTOM:
+    rest = [x for x in nodes if x != 107]
+    print(
+        5818 - deg[107],
+        len(bfs(rest[0], skip=107)) == len(rest)
+    )
+CHECK OUTPUT:
+    5731 True
+NOTE:
+    This calculation does not modify the original dataset. It checks connectivity while ignoring node 107.
+
+D12. AVERAGE ENDPOINT DEGREE IN TOP 65 JACCARD VS KATZ
+------------------------------------------------------
+ADD AT BOTTOM:
+    def avg_end(top):
+        return avg([deg[u] + deg[v] for u, v, _ in top[:65]]) / 2
+
+    print(avg_end(jc_top), avg_end(ks_top))
+CHECK OUTPUT:
+    35.62 58.03
+
+D13. PEARSON CORRELATION BETWEEN JACCARD AND KATZ SCORES
+--------------------------------------------------------
+ADD AT BOTTOM:
+    jv = {(u, v): s for u, v, s in jc}
+    a = [jv[(u, v)] for u, v, _ in ks]
+    b = [s for _, _, s in ks]
+    ma, mb = avg(a), avg(b)
+    cov = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+    corr = cov / math.sqrt(
+        sum((x - ma) ** 2 for x in a) *
+        sum((y - mb) ** 2 for y in b)
+    )
+    print(corr)
+CHECK OUTPUT:
+    About 0.5777
+
+D14. CHECK WHETHER THE GRAPH HAS A CUT VERTEX
+---------------------------------------------
+ADD AT BOTTOM:
+    cuts = [
+        x for x in nodes
+        if len(bfs([n for n in nodes if n != x][0], skip=x)) != len(nodes) - 1
+    ]
+    print(cuts)
+CHECK OUTPUT:
+    []
+MEANING:
+    Empty list means no cut vertex was found.
+
+D15. EXISTING EDGE WITH MOST COMMON NEIGHBOURS; COUNT EXISTING EDGES WITH NONE
+------------------------------------------------------------------------------
+ADD AT BOTTOM:
+    E = [(x, y) for x in nodes for y in adj[x] if x < y]
+    best = max(
+        E,
+        key=lambda e: (
+            len(adj_set[e[0]] & adj_set[e[1]]),
+            -e[0], -e[1]
+        )
+    )
+    print(
+        best,
+        sum(1 for x, y in E if not (adj_set[x] & adj_set[y]))
+    )
+CHECK OUTPUT:
+    (107, 108) 58
+    There are 65 existing edges with zero common neighbours.
+IMPORTANT:
+    The printed pair is (107,108); the second printed value is 65.
+
+D16. HOW MANY TOP 65 JACCARD EDGES HAVE SHORTEST DISTANCE EXACTLY 2?
+---------------------------------------------------------------------
+ADD AT BOTTOM:
+    print(sum(1 for u, v, _ in jc_top[:65] if bfs(u).get(v) == 2))
+CHECK OUTPUT:
+    65
+
+FINAL EXAM CHECKLIST
+====================
+
+1. Open the project folder in VS Code.
+2. Confirm graph.py, jaccard.py, katz.py, ranking.py and the dataset are in the same folder.
+3. Do not rename the original dataset.
+4. Create the question's new .py file in the same folder.
+5. Copy the imports first.
+6. Copy the function code below the imports.
+7. Copy the run section at the bottom.
+8. Save the file.
+9. Open Terminal in the same folder.
+10. Run: python filename.py
+11. Enter the requested input, if the program asks for it.
+12. Compare the result with the check value in this guide.
+
+COMMON ERRORS AND FIXES
+-----------------------
+ERROR: ModuleNotFoundError: No module named 'graph'
+FIX: The practice file must be in the same folder as graph.py. Open terminal in that folder.
+
+ERROR: FileNotFoundError for the dataset
+FIX: Keep contact-high-school-proj-graph.txt in the same folder. Check spelling exactly.
+
+ERROR: NameError: rank is not defined
+FIX: Add: from ranking import rank
+
+ERROR: NameError: math is not defined
+FIX: Add: import math
+
+ERROR: NameError: heapq is not defined
+FIX: Add: import heapq
+
+ERROR: NameError: bisect is not defined
+FIX: Add: import bisect
+
+ERROR: NameError: deque is not defined
+FIX: Add: from collections import deque
+
+ERROR: IndentationError
+FIX: Python indentation matters. Keep every line inside a function indented by four spaces. Keep the function definition aligned at the left margin.
+
+IMPORTANT DIFFERENCES TO REMEMBER
+---------------------------------
+- Jaccard and Katz score NON-EXISTENT edges, not existing edges.
+- Common Neighbours, Adamic-Adar and Resource Allocation use common neighbours.
+- Preferential Attachment uses degree(u) multiplied by degree(v).
+- Weighted Jaccard uses the weight column; ordinary graph loading ignores weights.
+- Katz in this project counts WALKS, which may revisit nodes. Simple-path questions prohibit revisiting nodes.
+- BFS finds shortest distances.
+- An undirected edge (u,v) is the same as (v,u).
+- For output files, use write_top_k() after rank().
+- Part C D1–D16 use the shared setup once. Add only the requested D-question snippet at the bottom.
+
+END OF COMPLETE 51-TASK GUIDE
