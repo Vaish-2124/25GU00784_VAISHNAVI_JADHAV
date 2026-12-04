@@ -1,0 +1,816 @@
+
+========================================================================================================================
+QUESTION G5 – COMPLETE GRAPH SUMMARY
+========================================================================================================================
+
+QUESTION:
+
+Write a Python program to calculate and display:
+
+1. Number of vertices (|V|).
+2. Number of existing edges (|E|).
+3. Number of possible undirected edges (|U|).
+4. Number of missing edges (|U-E|).
+5. Minimum degree.
+6. Maximum degree.
+7. Average degree.
+8. Number of isolated vertices.
+
+----------------------------------------------------------------------------------------------------
+WHERE TO ADD:
+----------------------------------------------------------------------------------------------------
+
+Create a NEW file named:
+
+graph_q5.py
+
+Save it in the SAME folder as:
+
+graph.py
+jaccard.py
+katz.py
+ranking.py
+main.py
+contact-high-school-proj-graph.txt
+
+Do NOT modify any original project file.
+
+----------------------------------------------------------------------------------------------------
+COMPLETE CODE:
+----------------------------------------------------------------------------------------------------
+
+# Import graph loading function
+
+from graph import load_graph
+
+
+# FUNCTION 1: Calculate graph summary
+
+def graph_summary(nodes, adj):
+
+    # Number of vertices
+    V = len(nodes)
+
+    # Number of existing undirected edges
+    E = sum(len(adj[node]) for node in nodes) // 2
+
+    # Number of all possible undirected edges
+    U = V * (V - 1) // 2
+
+    # Number of missing edges
+    missing = U - E
+
+    # Calculate degree of every vertex
+    degrees = {}
+
+    for node in nodes:
+        degrees[node] = len(adj[node])
+
+    # Minimum degree
+    min_degree = min(degrees.values())
+
+    # Maximum degree
+    max_degree = max(degrees.values())
+
+    # Average degree
+    avg_degree = sum(degrees.values()) / V
+
+    # Count isolated vertices
+    isolated = sum(1 for d in degrees.values() if d == 0)
+
+    return V, E, U, missing, min_degree, max_degree, avg_degree, isolated
+
+
+----------------------------------------------------------------------------------------------------
+# MAIN PROGRAM
+----------------------------------------------------------------------------------------------------
+
+nodes, adj, adj_set = load_graph()
+
+result = graph_summary(nodes, adj)
+
+V, E, U, missing, min_degree, max_degree, avg_degree, isolated = result
+
+print("Number of vertices:", V)
+
+print("Number of existing edges:", E)
+
+print("Number of possible edges:", U)
+
+print("Number of missing edges:", missing)
+
+print("Minimum degree:", min_degree)
+
+print("Maximum degree:", max_degree)
+
+print("Average degree:", round(avg_degree, 2))
+
+print("Number of isolated vertices:", isolated)
+
+
+----------------------------------------------------------------------------------------------------
+EXPECTED OUTPUT:
+----------------------------------------------------------------------------------------------------
+
+Number of vertices: 327
+
+Number of existing edges: 5818
+
+Number of possible edges: 53301
+
+Number of missing edges: 47483
+
+Minimum degree: 2
+
+Maximum degree: 87
+
+Average degree: 35.58
+
+Number of isolated vertices: 0
+
+
+........................................................................................................................
+POSSIBLE VARIATIONS OF QUESTION G5
+........................................................................................................................
+
+----------------------------------------------------------------------------------------------------
+VARIATION 1 – PRINT ONLY THE NUMBER OF VERTICES AND EDGES
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Print only the number of vertices and existing edges.
+
+WHERE TO MODIFY:
+
+In the MAIN PROGRAM, replace all print statements with:
+
+print("Vertices:", V)
+print("Edges:", E)
+
+EXPECTED OUTPUT:
+
+Vertices: 327
+Edges: 5818
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 2 – FIND THE NODE WITH HIGHEST DEGREE
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Find the vertex with the highest degree.
+If multiple vertices have the same degree, select the smallest ID.
+
+WHERE TO ADD:
+
+Inside graph_summary(), immediately after:
+
+max_degree = max(degrees.values())
+
+ADD:
+
+highest_node = max(degrees, key=lambda x: (degrees[x], -x))
+
+print("Highest degree node:", highest_node)
+
+EXPECTED OUTPUT:
+
+Highest degree node: 107
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 3 – FIND THE NODE WITH LOWEST DEGREE
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Find the vertex with the lowest degree.
+If multiple vertices have the same degree, select the smallest ID.
+
+WHERE TO ADD:
+
+Inside graph_summary(), immediately after:
+
+min_degree = min(degrees.values())
+
+ADD:
+
+lowest_node = min(degrees, key=lambda x: (degrees[x], x))
+
+print("Lowest degree node:", lowest_node)
+
+EXPECTED OUTPUT:
+
+Lowest degree node: 325
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 4 – COUNT NODES WITH DEGREE GREATER THAN OR EQUAL TO 50
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Count how many vertices have degree at least 50.
+
+WHERE TO ADD:
+
+Inside graph_summary(), immediately after:
+
+degrees[node] = len(adj[node])
+
+ADD THIS AFTER THE FOR LOOP:
+
+count = sum(1 for d in degrees.values() if d >= 50)
+
+print("Nodes with degree >= 50:", count)
+
+EXPECTED OUTPUT:
+
+Nodes with degree >= 50: 44
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 5 – COUNT NODES WITH DEGREE LESS THAN OR EQUAL TO 10
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Count how many vertices have degree at most 10.
+
+WHERE TO ADD:
+
+Inside graph_summary(), immediately after calculating degrees, ADD:
+
+count = sum(1 for d in degrees.values() if d <= 10)
+
+print("Nodes with degree <= 10:", count)
+
+EXPECTED OUTPUT:
+
+Nodes with degree <= 10: 10
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 6 – FIND THE DEGREE OF A PARTICULAR NODE
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Find the degree of node 1 and node 107.
+
+WHERE TO ADD:
+
+At the bottom of the MAIN PROGRAM, ADD:
+
+print("Degree of node 1:", len(adj[1]))
+print("Degree of node 107:", len(adj[107]))
+
+EXPECTED OUTPUT:
+
+Degree of node 1: 26
+Degree of node 107: 87
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 7 – FIND THE NEIGHBOURS OF THE LOWEST-DEGREE NODE
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Find the lowest-degree vertex and print its neighbours.
+
+WHERE TO ADD:
+
+At the bottom of the MAIN PROGRAM, ADD:
+
+lowest = min(nodes, key=lambda x: (len(adj[x]), x))
+
+print("Lowest degree node:", lowest)
+print("Neighbours:", adj[lowest])
+
+EXPECTED OUTPUT:
+
+Lowest degree node: 325
+Neighbours: [124, 232]
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 8 – VERIFY THE HANDSHAKING LEMMA
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Verify that the sum of all vertex degrees equals twice the number of edges.
+
+WHERE TO ADD:
+
+At the bottom of the MAIN PROGRAM, ADD:
+
+total_degree = sum(len(adj[node]) for node in nodes)
+
+print("Sum of degrees:", total_degree)
+
+print("Twice the number of edges:", 2 * E)
+
+print("Handshake lemma verified:", total_degree == 2 * E)
+
+EXPECTED OUTPUT:
+
+Sum of degrees: 11636
+
+Twice the number of edges: 11636
+
+Handshake lemma verified: True
+
+
+----------------------------------------------------------------------------------------------------
+VARIATION 9 – CALCULATE GRAPH DENSITY
+----------------------------------------------------------------------------------------------------
+
+QUESTION:
+
+Calculate the density of an undirected graph.
+
+Formula:
+
+Density = 2E / (V * (V - 1))
+
+WHERE TO ADD:
+
+At the bottom of the MAIN PROGRAM, ADD:
+
+density = (2 * E) / (V * (V - 1))
+
+print("Graph density:", round(density, 4))
+
+EXPECTED OUTPUT:
+
+Graph density: 0.218
+
+
+........................................................................................................................
+EXPLANATION – IMPORTANT CONCEPTS FOR VIVA
+........................................................................................................................
+
+1. VERTEX:
+   A node in a graph.
+
+2. EDGE:
+   A connection between two vertices.
+
+3. DEGREE:
+   Number of neighbours of a vertex.
+
+4. POSSIBLE UNDIRECTED EDGES:
+   V * (V - 1) / 2
+
+5. MISSING EDGES:
+   Possible edges - Existing edges.
+
+6. MINIMUM DEGREE:
+   Smallest degree among all vertices.
+
+7. MAXIMUM DEGREE:
+   Largest degree among all vertices.
+
+8. AVERAGE DEGREE:
+   Sum of all degrees / Number of vertices.
+
+9. ISOLATED VERTEX:
+   A vertex having degree zero.
+
+10. HANDSHAKING LEMMA:
+    Sum of degrees of all vertices = 2 * Number of edges.
+
+11. GRAPH DENSITY:
+    Ratio of existing edges to all possible edges.
+
+
+----------------------------------------------------------------------------------------------------
+TIME AND SPACE COMPLEXITY:
+----------------------------------------------------------------------------------------------------
+
+Loading graph: O(V + E)
+
+Calculating degrees: O(V)
+
+Calculating edge count: O(V)
+
+Finding minimum and maximum degree: O(V)
+
+Calculating average degree: O(V)
+
+Counting isolated vertices: O(V)
+
+Overall after loading: O(V)
+
+Space complexity: O(V + E)
+
+
+////////////////////////////////// END OF QUESTION G5 //////////////////////////////////
+# G7. Calculate Jaccard and Katz Scores for One Node Pair
+
+------------------------------------------------------------
+
+## QUESTION
+
+Write a Python program to calculate the **Jaccard Similarity and Katz Score** between two given nodes without calculating scores for all possible missing-edge candidates.
+
+------------------------------------------------------------
+
+## FILE TO CREATE
+
+Create a new file named:
+
+`graph_q7.py`
+
+Save it in the same folder as:
+- graph.py
+- jaccard.py
+- katz.py
+- contact-high-school-proj-graph.txt
+
+**Do not modify any original project files.**
+
+------------------------------------------------------------
+
+## COMPLETE PYTHON CODE
+
+```python
+from graph import load_graph
+from katz import routes_by_length
+
+BETA = 0.1
+MIN_LEN = 2
+MAX_LEN = 6
+
+
+def jaccard_score(adj_set, u, v):
+
+    common = adj_set[u] & adj_set[v]
+    union = adj_set[u] | adj_set[v]
+
+    if len(union) == 0:
+        return 0.0
+
+    return len(common) / len(union)
+
+
+def katz_score(adj, u, v, beta, min_len, max_len):
+
+    routes = routes_by_length(adj, u, max_len)
+
+    score = 0.0
+
+    for length in range(min_len, max_len + 1):
+        score += (beta ** length) * routes[length].get(v, 0)
+
+    return score
+
+
+# Load graph
+nodes, adj, adj_set = load_graph()
+
+# Select two nodes
+u = 285
+v = 303
+
+# Calculate scores
+j_score = jaccard_score(adj_set, u, v)
+
+k_score = katz_score(
+    adj, u, v, BETA, MIN_LEN, MAX_LEN
+)
+
+# Display results
+print("Node pair:", (u, v))
+print("Jaccard Score:", j_score)
+print("Katz Score:", k_score)
+```
+
+------------------------------------------------------------
+
+## HOW TO RUN
+
+`python graph_q7.py`
+
+------------------------------------------------------------
+
+## EXPECTED OUTPUT
+
+```text
+Node pair: (285, 303)
+Jaccard Score: 0.42857142857142855
+Katz Score: 95.318235...
+```
+
+The Katz score is displayed with the precision produced by your original `routes_by_length()` implementation.
+
+------------------------------------------------------------
+
+## VARIATIONS
+
+### Variation 1: Change the node pair
+
+Find:
+
+```python
+u = 285
+v = 303
+```
+
+Replace with:
+
+```python
+u = 1
+v = 153
+```
+
+The program calculates both scores for nodes 1 and 153.
+
+### Variation 2: Change beta to 0.05
+
+Find:
+
+```python
+BETA = 0.1
+```
+
+Replace with:
+
+```python
+BETA = 0.05
+```
+
+The Katz score changes because beta controls how much longer walks contribute to the score.
+
+### Variation 3: Consider paths of length 2 to 4 only
+
+Find:
+
+```python
+MAX_LEN = 6
+```
+
+Replace with:
+
+```python
+MAX_LEN = 4
+```
+
+The Katz score will now include only walks of lengths 2, 3 and 4.
+
+### Variation 4: Print the number of common neighbours
+
+Inside the main program, immediately after:
+
+```python
+j_score = jaccard_score(adj_set, u, v)
+```
+
+Add:
+
+```python
+common = adj_set[u] & adj_set[v]
+
+print("Common neighbours:", len(common))
+```
+
+For nodes 285 and 303, expected output:
+
+```text
+Common neighbours: 36
+```
+
+### Variation 5: Print only the Jaccard score
+
+You can comment out or remove the Katz calculation and print:
+
+```python
+print("Jaccard Score:", j_score)
+```
+
+### Variation 6: Check whether the pair is already an edge
+
+Add this before calculating the scores:
+
+```python
+if v in adj_set[u]:
+    print("Already an edge")
+else:
+    print("Missing edge")
+```
+
+Remember: link prediction normally ranks pairs that are not already connected.
+
+------------------------------------------------------------
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+========================================================================================================================
+
+# QUESTION G8 – FIND COMMON NEIGHBOURS OF TWO NODES
+
+**QUESTION:** Given two nodes `a` and `b`, find and print their common neighbours and the total number of common neighbours.
+
+------------------------------------------------------------------------------------------------------------------------
+
+**WHERE TO CREATE THE FILE:**
+
+Create a new Python file named **`graph_q8.py`** in the same folder as `graph.py` and the dataset.
+
+Do not change any original project files.
+
+------------------------------------------------------------------------------------------------------------------------
+
+**COMPLETE MAIN CODE:**
+
+```python
+from graph import load_graph
+
+
+def common_neighbours(adj_set, a, b):
+
+    if a not in adj_set or b not in adj_set:
+        return []
+
+    common = adj_set[a] & adj_set[b]
+
+    return sorted(common)
+
+
+# Load dataset
+nodes, adj, adj_set = load_graph()
+
+# Input nodes
+a = 285
+b = 303
+
+# Find common neighbours
+common = common_neighbours(adj_set, a, b)
+
+# Display output
+print("Node pair:", (a, b))
+print("Common neighbours:", common)
+print("Number of common neighbours:", len(common))
+```
+
+------------------------------------------------------------------------------------------------------------------------
+
+**INPUT:**
+
+```python
+a = 285
+b = 303
+```
+
+**RUN:**
+
+```bash
+python graph_q8.py
+```
+
+------------------------------------------------------------------------------------------------------------------------
+
+**EXPECTED OUTPUT:**
+
+```text
+Node pair: (285, 303)
+Common neighbours: [the 36 common node IDs from the dataset]
+Number of common neighbours: 36
+```
+
+------------------------------------------------------------------------------------------------------------------------
+
+**VARIATIONS:**
+
+**VARIATION 1 – Change the node pair to (1, 153)**
+
+Replace:
+
+```python
+a = 285
+b = 303
+```
+
+With:
+
+```python
+a = 1
+b = 153
+```
+
+Expected output:
+
+```text
+Number of common neighbours: 20
+```
+
+------------------------------
+
+**VARIATION 2 – Change the node pair to (17, 94)**
+
+Replace:
+
+```python
+a = 285
+b = 303
+```
+
+With:
+
+```python
+a = 17
+b = 94
+```
+
+Expected output:
+
+```text
+Number of common neighbours: 37
+```
+
+------------------------------
+
+**VARIATION 3 – Print only the common-neighbour count**
+
+Replace:
+
+```python
+print("Node pair:", (a, b))
+print("Common neighbours:", common)
+print("Number of common neighbours:", len(common))
+```
+
+With:
+
+```python
+print(len(common))
+```
+
+For `(285, 303)`, output:
+
+```text
+36
+```
+
+------------------------------
+
+**VARIATION 4 – Check whether there are any common neighbours**
+
+Add this after:
+
+```python
+common = common_neighbours(adj_set, a, b)
+```
+
+Add:
+
+```python
+if len(common) > 0:
+    print("Common neighbours exist")
+else:
+    print("No common neighbours")
+```
+
+For `(285, 303)`, output:
+
+```text
+Common neighbours exist
+```
+
+------------------------------
+
+**VARIATION 5 – Find common neighbours for any two nodes entered by the user**
+
+Replace:
+
+```python
+a = 285
+b = 303
+```
+
+With:
+
+```python
+a = int(input("Enter first node: "))
+b = int(input("Enter second node: "))
+```
+
+Example input:
+
+```text
+Enter first node: 285
+Enter second node: 303
+```
+
+Expected count:
+
+```text
+Number of common neighbours: 36
+```
+
+…………………………………………………………………………………………………………
+////////////////////////////////// END QUESTION G8
+//////////////////////////////////
+
